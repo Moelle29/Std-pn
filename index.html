@@ -1,0 +1,1587 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="StudyPlan" />
+  <meta name="theme-color" content="#4f46e5" />
+  <title>StudyPlan — ตารางเรียน กำหนดส่งงาน & วิดเจ็ต</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 128 128'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%234f46e5'/%3E%3Cstop offset='100%25' stop-color='%237c3aed'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='128' height='128' rx='28' fill='url(%23g)'/%3E%3Crect x='26' y='30' width='76' height='68' rx='12' fill='%23fff' fill-opacity='.95'/%3E%3Crect x='26' y='30' width='76' height='20' rx='10' fill='%23c7d2fe'/%3E%3Ccircle cx='44' cy='26' r='6' fill='%23fff'/%3E%3Ccircle cx='84' cy='26' r='6' fill='%23fff'/%3E%3Cpath d='M44 68l10 10 28-24' stroke='%234f46e5' stroke-width='9' stroke-linecap='round' stroke-linejoin='round' fill='none'/%3E%3C/svg%3E" />
+  <link rel="apple-touch-icon" id="appleTouchIcon" href="" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #f4f6fb;
+      --surface: #ffffff;
+      --surface-2: #f8fafc;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --primary: #4f46e5;
+      --primary-soft: #eef2ff;
+      --danger: #ef4444;
+      --danger-soft: #fef2f2;
+      --warning: #f59e0b;
+      --warning-soft: #fffbeb;
+      --success: #10b981;
+      --success-soft: #ecfdf5;
+      --radius: 16px;
+      --shadow: 0 4px 20px rgba(15, 23, 42, 0.06);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    body {
+      margin: 0;
+      font-family: 'IBM Plex Sans Thai', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      padding-bottom: calc(84px + var(--safe-bottom));
+    }
+
+    body.widget-only-mode {
+      padding: 12px;
+      background: transparent;
+      min-height: 100vh;
+      display: flex;
+      align-items: flex-start;
+      justify-content: center;
+    }
+
+    /* Header */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: rgba(255, 255, 255, 0.88);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 16px;
+    }
+    .topbar-inner {
+      max-width: 1040px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      font-size: 1.12rem;
+      color: var(--text);
+    }
+    .brand-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #4f46e5, #7c3aed);
+      display: grid;
+      place-items: center;
+      color: #fff;
+      font-size: 1.05rem;
+      box-shadow: 0 4px 10px rgba(79, 70, 229, 0.28);
+    }
+    .desktop-nav {
+      display: none;
+      gap: 6px;
+    }
+    .desktop-nav button {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-family: inherit;
+      font-size: 0.92rem;
+      font-weight: 600;
+      padding: 8px 14px;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: 0.18s;
+    }
+    .desktop-nav button.active {
+      background: var(--primary-soft);
+      color: var(--primary);
+    }
+    .clock-pill {
+      font-size: 0.82rem;
+      color: var(--muted);
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      padding: 5px 10px;
+      border-radius: 999px;
+      white-space: nowrap;
+      font-weight: 500;
+    }
+
+    /* Main Container */
+    .container {
+      max-width: 1040px;
+      margin: 0 auto;
+      padding: 16px;
+    }
+    .view { display: none; animation: fadeIn 0.2s ease; }
+    .view.active { display: block; }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Cards & Grids */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      box-shadow: var(--shadow);
+      margin-bottom: 14px;
+    }
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+      flex-wrap: wrap;
+    }
+    .card-title {
+      font-size: 1.02rem;
+      font-weight: 700;
+      margin: 0;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .stat-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px 12px;
+      box-shadow: var(--shadow);
+    }
+    .stat-label { font-size: 0.78rem; color: var(--muted); font-weight: 500; }
+    .stat-val { font-size: 1.45rem; font-weight: 700; margin-top: 2px; line-height: 1.2; }
+    .stat-sub { font-size: 0.72rem; color: var(--muted); margin-top: 2px; }
+
+    .two-col {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 14px;
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      border: 1px solid transparent;
+      border-radius: 11px;
+      padding: 9px 14px;
+      font-family: inherit;
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: 0.16s;
+      white-space: nowrap;
+    }
+    .btn:active { transform: scale(0.97); }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-primary:hover { background: #4338ca; }
+    .btn-soft { background: var(--primary-soft); color: var(--primary); }
+    .btn-outline { background: var(--surface); border-color: var(--border); color: var(--text); }
+    .btn-danger-soft { background: var(--danger-soft); color: var(--danger); }
+    .btn-sm { padding: 6px 10px; font-size: 0.8rem; border-radius: 9px; }
+
+    .quick-actions {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+    }
+
+    /* Class Items */
+    .class-item {
+      display: flex;
+      align-items: stretch;
+      gap: 12px;
+      padding: 12px;
+      border: 1px solid var(--border);
+      border-radius: 13px;
+      background: var(--surface-2);
+      margin-bottom: 8px;
+      transition: 0.15s;
+    }
+    .class-item.now-playing {
+      background: #eef2ff;
+      border-color: #a5b4fc;
+    }
+    .color-bar {
+      width: 5px;
+      border-radius: 99px;
+      flex-shrink: 0;
+    }
+    .class-body { flex: 1; min-width: 0; }
+    .class-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .class-name {
+      font-weight: 700;
+      font-size: 0.95rem;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .class-time {
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--primary);
+      background: #fff;
+      padding: 2px 8px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      flex-shrink: 0;
+    }
+    .class-meta {
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-top: 3px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .item-actions {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      flex-shrink: 0;
+    }
+    .icon-btn {
+      width: 30px;
+      height: 30px;
+      border: none;
+      background: transparent;
+      border-radius: 8px;
+      cursor: pointer;
+      color: var(--muted);
+      display: grid;
+      place-items: center;
+      font-size: 0.92rem;
+    }
+    .icon-btn:hover { background: rgba(15, 23, 42, 0.06); color: var(--text); }
+
+    /* Day Pills */
+    .day-pills {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 6px;
+      margin-bottom: 10px;
+      scrollbar-width: none;
+    }
+    .day-pills::-webkit-scrollbar { display: none; }
+    .pill {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--muted);
+      padding: 6px 13px;
+      border-radius: 999px;
+      font-family: inherit;
+      font-size: 0.83rem;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: 0.15s;
+    }
+    .pill.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+
+    /* Weekly Grid */
+    .grid-scroll {
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+    }
+    .week-table {
+      width: 100%;
+      min-width: 680px;
+      border-collapse: collapse;
+      font-size: 0.82rem;
+    }
+    .week-table th, .week-table td {
+      border: 1px solid var(--border);
+      padding: 8px;
+      vertical-align: top;
+      text-align: left;
+    }
+    .week-table th {
+      background: var(--surface-2);
+      font-weight: 700;
+      text-align: center;
+      color: var(--text);
+    }
+    .grid-chip {
+      padding: 6px 8px;
+      border-radius: 8px;
+      color: #fff;
+      margin-bottom: 6px;
+      font-size: 0.77rem;
+      cursor: pointer;
+    }
+    .grid-chip:last-child { margin-bottom: 0; }
+    .grid-chip strong { display: block; font-size: 0.8rem; }
+
+    /* Assignments */
+    .task-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 12px;
+      border: 1px solid var(--border);
+      border-radius: 13px;
+      background: var(--surface-2);
+      margin-bottom: 8px;
+      transition: 0.15s;
+    }
+    .task-item.done { opacity: 0.62; }
+    .task-item.done .task-title { text-decoration: line-through; }
+    .task-check {
+      width: 22px;
+      height: 22px;
+      margin-top: 2px;
+      accent-color: var(--primary);
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .task-body { flex: 1; min-width: 0; }
+    .task-title { font-weight: 700; font-size: 0.94rem; word-break: break-word; }
+    .task-meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      margin-top: 4px;
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.73rem;
+      font-weight: 700;
+    }
+    .badge-danger { background: var(--danger-soft); color: var(--danger); }
+    .badge-warning { background: var(--warning-soft); color: #b45309; }
+    .badge-success { background: var(--success-soft); color: #047857; }
+    .badge-info { background: var(--primary-soft); color: var(--primary); }
+    .badge-neutral { background: #e2e8f0; color: #475569; }
+
+    /* Widget Studio */
+    .widget-preview-wrap {
+      display: flex;
+      justify-content: center;
+      padding: 18px 10px;
+      background: repeating-linear-gradient(45deg, #f8fafc, #f8fafc 10px, #f1f5f9 10px, #f1f5f9 20px);
+      border-radius: 14px;
+      border: 1px dashed #cbd5e1;
+      margin-bottom: 14px;
+    }
+    .sp-widget {
+      border-radius: 22px;
+      padding: 16px;
+      box-shadow: 0 12px 30px rgba(15, 23, 42, 0.14);
+      transition: 0.2s;
+      width: 100%;
+    }
+    .sp-widget.size-sm { max-width: 210px; }
+    .sp-widget.size-md { max-width: 340px; }
+    .sp-widget.size-lg { max-width: 360px; }
+
+    .sp-widget.theme-light { background: #ffffff; color: #0f172a; border: 1px solid #e2e8f0; }
+    .sp-widget.theme-dark { background: #0f172a; color: #f8fafc; border: 1px solid #1e293b; }
+    .sp-widget.theme-lavender { background: linear-gradient(145deg, #eef2ff, #f5f3ff); color: #1e1b4b; border: 1px solid #c7d2fe; }
+    .sp-widget.theme-mint { background: linear-gradient(145deg, #ecfdf5, #f0fdfa); color: #064e3b; border: 1px solid #a7f3d0; }
+
+    .w-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+      font-size: 0.78rem;
+      opacity: 0.8;
+      font-weight: 600;
+    }
+    .w-section-title {
+      font-size: 0.73rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      opacity: 0.65;
+      margin: 10px 0 6px;
+    }
+    .w-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 8px;
+      border-radius: 10px;
+      background: rgba(127, 127, 127, 0.09);
+      margin-bottom: 5px;
+      font-size: 0.82rem;
+    }
+    .w-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+    .w-grow { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .w-time { font-size: 0.74rem; opacity: 0.75; flex-shrink: 0; font-weight: 600; }
+
+    /* Backup Textarea */
+    .backup-box {
+      width: 100%;
+      min-height: 86px;
+      padding: 10px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      font-family: monospace;
+      font-size: 0.78rem;
+      background: var(--surface-2);
+      color: var(--text);
+      resize: vertical;
+    }
+
+    /* Bottom Navigation (Mobile) */
+    .bottom-nav {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 40;
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      padding: 6px 8px calc(6px + var(--safe-bottom));
+    }
+    .bottom-nav button {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-family: inherit;
+      font-size: 0.72rem;
+      font-weight: 600;
+      padding: 6px 4px;
+      border-radius: 10px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      cursor: pointer;
+    }
+    .bottom-nav button .nav-ico { font-size: 1.2rem; line-height: 1; }
+    .bottom-nav button.active { color: var(--primary); background: var(--primary-soft); }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.45);
+      backdrop-filter: blur(4px);
+      z-index: 60;
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+      padding: 0;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      background: var(--surface);
+      width: 100%;
+      max-width: 500px;
+      border-radius: 22px 22px 0 0;
+      padding: 20px 18px calc(20px + var(--safe-bottom));
+      max-height: 90vh;
+      overflow-y: auto;
+      animation: slideUp 0.2s ease;
+    }
+    @keyframes slideUp {
+      from { transform: translateY(24px); opacity: 0.6; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+    .form-group { margin-bottom: 12px; }
+    .form-group label {
+      display: block;
+      font-size: 0.83rem;
+      font-weight: 600;
+      margin-bottom: 4px;
+      color: var(--text);
+    }
+    .form-control {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font-family: inherit;
+      font-size: 0.92rem;
+      background: var(--surface-2);
+      color: var(--text);
+    }
+    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .color-swatches { display: flex; gap: 8px; flex-wrap: wrap; }
+    .swatch {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      border: 3px solid transparent;
+      cursor: pointer;
+    }
+    .swatch.active { border-color: #0f172a; transform: scale(1.1); }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: calc(86px + var(--safe-bottom));
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: #0f172a;
+      color: #fff;
+      padding: 10px 16px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      opacity: 0;
+      pointer-events: none;
+      transition: 0.22s;
+      z-index: 90;
+      white-space: nowrap;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.22);
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    .empty-state {
+      text-align: center;
+      padding: 24px 12px;
+      color: var(--muted);
+      font-size: 0.88rem;
+    }
+
+    @media (min-width: 768px) {
+      body { padding-bottom: 32px; }
+      .desktop-nav { display: flex; }
+      .bottom-nav { display: none; }
+      .two-col { grid-template-columns: 1fr 1fr; }
+      .modal-backdrop { align-items: center; padding: 16px; }
+      .modal { border-radius: 20px; padding: 22px; }
+      .toast { bottom: 26px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar" id="appTopbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="brand-icon">📅</div>
+        <span>StudyPlan</span>
+      </div>
+      <nav class="desktop-nav" aria-label="เมนูหลัก">
+        <button class="active" data-tab="dashboard">ภาพรวม</button>
+        <button data-tab="schedule">ตารางเรียน</button>
+        <button data-tab="assignments">กำหนดส่งงาน</button>
+        <button data-tab="widget">วิดเจ็ต & สำรอง</button>
+      </nav>
+      <div class="clock-pill" id="liveClock">กำลังโหลด...</div>
+    </div>
+  </header>
+
+  <main class="container" id="appMain">
+    <!-- VIEW 1: DASHBOARD -->
+    <section class="view active" id="view-dashboard">
+      <div class="quick-actions">
+        <button class="btn btn-primary" onclick="openClassModal()">+ เพิ่มวิชาเรียน</button>
+        <button class="btn btn-soft" onclick="openTaskModal()">+ เพิ่มกำหนดส่งงาน</button>
+        <button class="btn btn-outline" onclick="switchTab('widget')">📱 เปิดวิดเจ็ต</button>
+      </div>
+
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="stat-label">คาบเรียนวันนี้</div>
+          <div class="stat-val" id="statTodayClasses" style="color:var(--primary)">0</div>
+          <div class="stat-sub" id="statTodayName">-</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">งานด่วน (≤3 วัน)</div>
+          <div class="stat-val" id="statUrgentTasks" style="color:var(--danger)">0</div>
+          <div class="stat-sub">ยังไม่เสร็จ</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">ความคืบหน้า</div>
+          <div class="stat-val" id="statProgress" style="color:var(--success)">0%</div>
+          <div class="stat-sub" id="statProgressSub">0/0 งาน</div>
+        </div>
+      </div>
+
+      <div class="two-col">
+        <div class="card">
+          <div class="card-header">
+            <h2 class="card-title">📚 ตารางเรียนวันนี้</h2>
+            <button class="btn btn-sm btn-outline" onclick="switchTab('schedule')">ดูทั้งหมด</button>
+          </div>
+          <div id="dashTodayClasses"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h2 class="card-title">⏰ งานที่ใกล้ถึงกำหนด</h2>
+            <button class="btn btn-sm btn-outline" onclick="switchTab('assignments')">จัดการงาน</button>
+          </div>
+          <div id="dashUpcomingTasks"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 2: SCHEDULE -->
+    <section class="view" id="view-schedule">
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">🗓️ ตารางเรียน</h2>
+          <div style="display:flex;gap:6px;flex-wrap:wrap">
+            <button class="btn btn-sm btn-outline" id="toggleScheduleModeBtn" onclick="toggleScheduleView()">มุมมองตาราง</button>
+            <button class="btn btn-sm btn-outline" id="toggleWeekendBtn" onclick="toggleWeekend()">แสดง ส.-อา.</button>
+            <button class="btn btn-sm btn-primary" onclick="openClassModal()">+ เพิ่มวิชา</button>
+          </div>
+        </div>
+
+        <div id="scheduleListWrap">
+          <div class="day-pills" id="dayPills"></div>
+          <div id="scheduleDayList"></div>
+        </div>
+
+        <div id="scheduleGridWrap" style="display:none">
+          <div class="grid-scroll">
+            <table class="week-table" id="weekTable"></table>
+          </div>
+        </div>
+
+        <div style="margin-top:12px;display:flex;justify-content:flex-end">
+          <button class="btn btn-sm btn-danger-soft" onclick="clearSampleData()">ล้างข้อมูลทั้งหมด</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 3: ASSIGNMENTS -->
+    <section class="view" id="view-assignments">
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">📝 กำหนดส่งงาน</h2>
+          <button class="btn btn-sm btn-primary" onclick="openTaskModal()">+ เพิ่มงาน</button>
+        </div>
+        <div class="day-pills" id="taskFilterPills">
+          <button class="pill active" data-filter="all">ทั้งหมด</button>
+          <button class="pill" data-filter="pending">ยังไม่เสร็จ</button>
+          <button class="pill" data-filter="urgent">ด่วน / เลยกำหนด</button>
+          <button class="pill" data-filter="done">เสร็จแล้ว</button>
+        </div>
+        <div id="assignmentList"></div>
+      </div>
+    </section>
+
+    <!-- VIEW 4: WIDGET & BACKUP -->
+    <section class="view" id="view-widget">
+      <div class="two-col">
+        <div class="card">
+          <div class="card-header">
+            <h2 class="card-title">📱 วิดเจ็ตหน้าจอโฮม & หน้าต่างลอย</h2>
+          </div>
+
+          <div class="form-row" style="margin-bottom:12px">
+            <div class="form-group" style="margin-bottom:0">
+              <label>ขนาดวิดเจ็ต</label>
+              <select class="form-control" id="widgetSizeSelect" onchange="renderWidgetPreview()">
+                <option value="sm">เล็ก (สรุปย่อ)</option>
+                <option value="md" selected>กลาง (คาบต่อไป + งานด่วน)</option>
+                <option value="lg">ใหญ่ (ติ๊กงานเสร็จได้จริง)</option>
+              </select>
+            </div>
+            <div class="form-group" style="margin-bottom:0">
+              <label>ธีมสี</label>
+              <select class="form-control" id="widgetThemeSelect" onchange="renderWidgetPreview()">
+                <option value="light">ขาวมินิมอล</option>
+                <option value="dark">ดาร์กโหมด</option>
+                <option value="lavender">ลาเวนเดอร์</option>
+                <option value="mint">มิ้นท์สดใส</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="widget-preview-wrap">
+            <div id="widgetPreviewMount" style="width:100%;display:flex;justify-content:center"></div>
+          </div>
+
+          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px">
+            <button class="btn btn-primary" onclick="openPiPWidget()">🪟 เปิดหน้าต่างลอย (PiP)</button>
+            <button class="btn btn-soft" onclick="copyWidgetUrl()">🔗 คัดลอกลิงก์วิดเจ็ตเดี่ยว</button>
+          </div>
+
+          <div style="font-size:0.83rem;color:var(--muted);background:var(--surface-2);padding:12px;border-radius:12px;border:1px solid var(--border)">
+            <strong style="color:var(--text)">วิธีปักหมุดลงหน้าจอโฮม (iPhone / iPad):</strong>
+            <ol style="margin:6px 0 0;padding-left:18px">
+              <li>เปิดลิงก์เว็บนี้ผ่านแอป <strong>Safari</strong></li>
+              <li>กดปุ่ม <strong>แชร์ (ไอคอนสี่เหลี่ยมมีลูกศรชี้ขึ้น)</strong> ด้านล่าง</li>
+              <li>เลือก <strong>เพิ่มไปยังหน้าจอโฮม (Add to Home Screen)</strong></li>
+              <li>หากใช้แอปวิดเจ็ต (เช่น Widgy / Scriptable) สามารถนำลิงก์ <code>?mode=widget</code> ไปแสดงเฉพาะตัววิดเจ็ตได้เลย</li>
+            </ol>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h2 class="card-title">💾 สำรอง & ย้ายข้อมูล (Copy-Paste)</h2>
+          </div>
+          <p style="font-size:0.84rem;color:var(--muted);margin-top:0">
+            ข้อมูลถูกเก็บไว้ในเครื่องอัตโนมัติ (<code>localStorage</code>) หากต้องการย้ายตารางเรียนระหว่างมือถือ iPad และคอม สามารถกดคัดลอกโค้ดด้านล่างแล้วส่งไปวางอีกเครื่องได้เลย
+          </p>
+
+          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px">
+            <button class="btn btn-primary btn-sm" onclick="copyBackupText()">📋 คัดลอกข้อมูลสำรอง</button>
+            <button class="btn btn-outline btn-sm" onclick="downloadBackupJson()">⬇️ โหลดไฟล์ .json</button>
+            <label class="btn btn-outline btn-sm" style="margin:0;cursor:pointer">
+              ⬆️ นำเข้าไฟล์ .json
+              <input type="file" accept=".json" onchange="importBackupJson(event)" style="display:none" />
+            </label>
+          </div>
+
+          <div class="form-group">
+            <label>วางข้อความสำรองที่นี่เพื่อกู้คืนข้อมูล</label>
+            <textarea class="backup-box" id="backupTextarea" placeholder='วางข้อความโค้ดที่คัดลอกมาจากอีกเครื่อง แล้วกดปุ่ม "กู้คืนข้อมูล"'></textarea>
+          </div>
+          <button class="btn btn-soft" style="width:100%" onclick="restoreBackupText()">🔄 กู้คืนข้อมูลจากข้อความด้านบน</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Bottom Mobile Nav -->
+  <nav class="bottom-nav" id="appBottomNav" aria-label="เมนูมือถือ">
+    <button class="active" data-tab="dashboard"><span class="nav-ico">🏠</span>ภาพรวม</button>
+    <button data-tab="schedule"><span class="nav-ico">🗓️</span>ตารางเรียน</button>
+    <button data-tab="assignments"><span class="nav-ico">📝</span>ส่งงาน</button>
+    <button data-tab="widget"><span class="nav-ico">📱</span>วิดเจ็ต</button>
+  </nav>
+
+  <!-- Modal: Add/Edit Class -->
+  <div class="modal-backdrop" id="classModal">
+    <div class="modal">
+      <div class="card-header">
+        <h3 class="card-title" id="classModalTitle">เพิ่มวิชาเรียน</h3>
+        <button class="icon-btn" onclick="closeModal('classModal')">✕</button>
+      </div>
+      <form id="classForm" onsubmit="saveClass(event)">
+        <input type="hidden" id="classId" />
+        <div class="form-group">
+          <label>ชื่อวิชา *</label>
+          <input class="form-control" id="className" required placeholder="เช่น Embedded Systems" />
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>รหัสวิชา</label>
+            <input class="form-control" id="classCode" placeholder="เช่น 2102345" />
+          </div>
+          <div class="form-group">
+            <label>วันเรียน *</label>
+            <select class="form-control" id="classDay">
+              <option value="1">วันจันทร์</option>
+              <option value="2">วันอังคาร</option>
+              <option value="3">วันพุธ</option>
+              <option value="4">วันพฤหัสบดี</option>
+              <option value="5">วันศุกร์</option>
+              <option value="6">วันเสาร์</option>
+              <option value="0">วันอาทิตย์</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>เวลาเริ่ม *</label>
+            <input type="time" class="form-control" id="classStart" required value="09:00" />
+          </div>
+          <div class="form-group">
+            <label>เวลาเลิก *</label>
+            <input type="time" class="form-control" id="classEnd" required value="12:00" />
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>ห้องเรียน</label>
+            <input class="form-control" id="classRoom" placeholder="เช่น ENG-402" />
+          </div>
+          <div class="form-group">
+            <label>อาจารย์ผู้สอน</label>
+            <input class="form-control" id="classTeacher" placeholder="เช่น อ.สมชาย" />
+          </div>
+        </div>
+        <div class="form-group">
+          <label>สีประจำวิชา</label>
+          <div class="color-swatches" id="colorSwatches"></div>
+          <input type="hidden" id="classColor" value="#4f46e5" />
+        </div>
+        <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:14px">
+          <button type="button" class="btn btn-outline" onclick="closeModal('classModal')">ยกเลิก</button>
+          <button type="submit" class="btn btn-primary">บันทึกวิชา</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: Add/Edit Assignment -->
+  <div class="modal-backdrop" id="taskModal">
+    <div class="modal">
+      <div class="card-header">
+        <h3 class="card-title" id="taskModalTitle">เพิ่มกำหนดส่งงาน</h3>
+        <button class="icon-btn" onclick="closeModal('taskModal')">✕</button>
+      </div>
+      <form id="taskForm" onsubmit="saveTask(event)">
+        <input type="hidden" id="taskId" />
+        <div class="form-group">
+          <label>ชื่องาน / การบ้าน *</label>
+          <input class="form-control" id="taskTitle" required placeholder="เช่น ส่งรายงาน Lab 5" />
+        </div>
+        <div class="form-group">
+          <label>วิชา</label>
+          <input class="form-control" id="taskSubject" list="subjectSuggestions" placeholder="เลือกหรือพิมพ์ชื่อวิชา" />
+          <datalist id="subjectSuggestions"></datalist>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>วันกำหนดส่ง *</label>
+            <input type="date" class="form-control" id="taskDate" required />
+          </div>
+          <div class="form-group">
+            <label>เวลาส่ง</label>
+            <input type="time" class="form-control" id="taskTime" value="23:59" />
+          </div>
+        </div>
+        <div class="form-group">
+          <label>รายละเอียดเพิ่มเติม</label>
+          <input class="form-control" id="taskNote" placeholder="เช่น ส่งใน MS Teams เป็นไฟล์ PDF" />
+        </div>
+        <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:14px">
+          <button type="button" class="btn btn-outline" onclick="closeModal('taskModal')">ยกเลิก</button>
+          <button type="submit" class="btn btn-primary">บันทึกงาน</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Fallback Focus Widget Modal (when Document PiP isn't supported e.g. iOS Safari) -->
+  <div class="modal-backdrop" id="focusWidgetModal">
+    <div class="modal" style="background:transparent;box-shadow:none;display:flex;flex-direction:column;align-items:center;gap:12px">
+      <div id="focusWidgetMount" style="width:100%;display:flex;justify-content:center"></div>
+      <button class="btn btn-outline" style="background:#fff" onclick="closeModal('focusWidgetModal')">ปิดหน้าต่างวิดเจ็ต</button>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const STORAGE_KEY = 'studyplan_data_v1';
+    const DAYS_TH = ['อาทิตย์', 'จันทร์', 'อังคาร', 'พุธ', 'พฤหัสบดี', 'ศุกร์', 'เสาร์'];
+    const DAYS_SHORT = ['อา.', 'จ.', 'อ.', 'พ.', 'พฤ.', 'ศ.', 'ส.'];
+    const DAY_ORDER_WEEKDAY = [1, 2, 3, 4, 5];
+    const DAY_ORDER_ALL = [1, 2, 3, 4, 5, 6, 0];
+    const COLORS = ['#4f46e5', '#0ea5e9', '#10b981', '#f59e0b', '#ef4444', '#ec4899', '#8b5cf6', '#14b8a6'];
+
+    let state = {
+      classes: [],
+      tasks: [],
+      selectedDay: new Date().getDay(),
+      scheduleView: 'list',
+      showWeekend: false,
+      taskFilter: 'all'
+    };
+
+    function getDefaultData() {
+      const today = new Date();
+      const addDays = (n) => {
+        const d = new Date(today);
+        d.setDate(d.getDate() + n);
+        return d.toISOString().slice(0, 10);
+      };
+      return {
+        classes: [
+          { id: 'c1', name: 'Microcontrollers & Lab', code: 'ECE-301', day: 1, start: '09:00', end: '12:00', room: 'ENG-304', teacher: 'อ.วิชัย', color: '#4f46e5' },
+          { id: 'c2', name: 'Sensors & IoT', code: 'ECE-305', day: 2, start: '13:00', end: '16:00', room: 'LAB-IoT', teacher: 'อ.สุชาติ', color: '#0ea5e9' },
+          { id: 'c3', name: 'Python Data Science', code: 'CS-210', day: 3, start: '10:00', end: '12:00', room: 'IT-202', teacher: 'อ.นภา', color: '#10b981' },
+          { id: 'c4', name: 'Embedded Linux', code: 'ECE-312', day: 4, start: '09:00', end: '12:00', room: 'ENG-401', teacher: 'อ.กิตติ', color: '#8b5cf6' },
+          { id: 'c5', name: 'PCB Design', code: 'ECE-318', day: 5, start: '13:00', end: '15:30', room: 'LAB-PCB', teacher: 'อ.ธนา', color: '#f59e0b' }
+        ],
+        tasks: [
+          { id: 't1', title: 'ส่งรายงาน Lab Sensor Station', subject: 'Embedded Linux', date: addDays(0), time: '23:59', note: 'อัปโหลด PDF ใน MS Teams', done: false },
+          { id: 't2', title: 'ออกแบบวงจร PCB บอร์ดขยายขา', subject: 'PCB Design', date: addDays(2), time: '18:00', note: 'ส่งไฟล์ Gerber', done: false },
+          { id: 't3', title: 'แบบฝึกหัด Pandas & Matplotlib', subject: 'Python Data Science', date: addDays(5), time: '23:59', note: 'ส่งลิงก์ Colab', done: false }
+        ]
+      };
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          state.classes = Array.isArray(parsed.classes) ? parsed.classes : [];
+          state.tasks = Array.isArray(parsed.tasks) ? parsed.tasks : [];
+          return;
+        }
+      } catch (e) {}
+      const def = getDefaultData();
+      state.classes = def.classes;
+      state.tasks = def.tasks;
+      saveState();
+    }
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify({
+        classes: state.classes,
+        tasks: state.tasks
+      }));
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => el.classList.remove('show'), 2400);
+    }
+
+    function escapeHtml(str) {
+      return String(str || '').replace(/[&<>"']/g, (m) => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      }[m]));
+    }
+
+    function generateAppleTouchIcon() {
+      try {
+        const canvas = document.createElement('canvas');
+        canvas.width = 180;
+        canvas.height = 180;
+        const ctx = canvas.getContext('2d');
+        const grad = ctx.createLinearGradient(0, 0, 180, 180);
+        grad.addColorStop(0, '#4f46e5');
+        grad.addColorStop(1, '#7c3aed');
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, 0, 180, 180);
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath();
+        ctx.roundRect(36, 44, 108, 96, 18);
+        ctx.fill();
+        ctx.fillStyle = '#c7d2fe';
+        ctx.beginPath();
+        ctx.roundRect(36, 44, 108, 28, [18, 18, 0, 0]);
+        ctx.fill();
+        ctx.strokeStyle = '#4f46e5';
+        ctx.lineWidth = 12;
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+        ctx.beginPath();
+        ctx.moveTo(62, 98);
+        ctx.lineTo(80, 114);
+        ctx.lineTo(120, 78);
+        ctx.stroke();
+        document.getElementById('appleTouchIcon').href = canvas.toDataURL('image/png');
+      } catch (e) {}
+    }
+
+    function updateClock() {
+      const now = new Date();
+      const dStr = now.toLocaleDateString('th-TH', { weekday: 'short', day: 'numeric', month: 'short' });
+      const tStr = now.toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit' });
+      const el = document.getElementById('liveClock');
+      if (el) el.textContent = `${dStr} • ${tStr}`;
+    }
+
+    function getDaysDiff(dateStr) {
+      const now = new Date();
+      const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+      const [y, m, d] = dateStr.split('-').map(Number);
+      const target = new Date(y, m - 1, d);
+      return Math.round((target - today) / 86400000);
+    }
+
+    function getDueBadge(task) {
+      if (task.done) return '<span class="badge badge-success">เสร็จแล้ว</span>';
+      const diff = getDaysDiff(task.date);
+      if (diff < 0) return `<span class="badge badge-danger">เลยกำหนด ${Math.abs(diff)} วัน</span>`;
+      if (diff === 0) return '<span class="badge badge-danger">ส่งวันนี้</span>';
+      if (diff === 1) return '<span class="badge badge-warning">พรุ่งนี้</span>';
+      if (diff <= 3) return `<span class="badge badge-warning">อีก ${diff} วัน</span>`;
+      return `<span class="badge badge-info">อีก ${diff} วัน</span>`;
+    }
+
+    function isClassNow(c) {
+      const now = new Date();
+      if (now.getDay() !== Number(c.day)) return false;
+      const cur = now.getHours() * 60 + now.getMinutes();
+      const [sh, sm] = c.start.split(':').map(Number);
+      const [eh, em] = c.end.split(':').map(Number);
+      return cur >= sh * 60 + sm && cur <= eh * 60 + em;
+    }
+
+    function renderClassCard(c, compact = false) {
+      const activeCls = isClassNow(c) ? 'now-playing' : '';
+      return `
+        <div class="class-item ${activeCls}">
+          <div class="color-bar" style="background:${c.color || '#4f46e5'}"></div>
+          <div class="class-body">
+            <div class="class-top">
+              <div class="class-name">${escapeHtml(c.name)} ${isClassNow(c) ? '<span class="badge badge-info">กำลังเรียน</span>' : ''}</div>
+              <div class="class-time">${c.start}–${c.end}</div>
+            </div>
+            <div class="class-meta">
+              ${c.code ? `<span>🔖 ${escapeHtml(c.code)}</span>` : ''}
+              ${c.room ? `<span>📍 ${escapeHtml(c.room)}</span>` : ''}
+              ${c.teacher ? `<span>👤 ${escapeHtml(c.teacher)}</span>` : ''}
+            </div>
+          </div>
+          ${compact ? '' : `
+          <div class="item-actions">
+            <button class="icon-btn" title="แก้ไข" onclick="openClassModal('${c.id}')">✏️</button>
+            <button class="icon-btn" title="ลบ" onclick="deleteClass('${c.id}')">🗑️</button>
+          </div>`}
+        </div>
+      `;
+    }
+
+    function renderTaskCard(t, compact = false) {
+      const dateDisp = t.date ? new Date(t.date + 'T00:00:00').toLocaleDateString('th-TH', { day: 'numeric', month: 'short' }) : '';
+      return `
+        <div class="task-item ${t.done ? 'done' : ''}">
+          <input type="checkbox" class="task-check" ${t.done ? 'checked' : ''} onchange="toggleTask('${t.id}')" />
+          <div class="task-body">
+            <div class="task-title">${escapeHtml(t.title)}</div>
+            <div class="task-meta">
+              ${getDueBadge(t)}
+              ${t.subject ? `<span class="badge badge-neutral">${escapeHtml(t.subject)}</span>` : ''}
+              <span>📅 ${dateDisp} ${t.time || ''}</span>
+            </div>
+            ${t.note ? `<div style="font-size:0.78rem;color:var(--muted);margin-top:3px">${escapeHtml(t.note)}</div>` : ''}
+          </div>
+          ${compact ? '' : `
+          <div class="item-actions">
+            <button class="icon-btn" title="แก้ไข" onclick="openTaskModal('${t.id}')">✏️</button>
+            <button class="icon-btn" title="ลบ" onclick="deleteTask('${t.id}')">🗑️</button>
+          </div>`}
+        </div>
+      `;
+    }
+
+    function renderAll() {
+      renderDashboard();
+      renderSchedule();
+      renderAssignments();
+      renderWidgetPreview();
+      updateSubjectSuggestions();
+    }
+
+    function renderDashboard() {
+      const todayIdx = new Date().getDay();
+      const todayClasses = state.classes
+        .filter(c => Number(c.day) === todayIdx)
+        .sort((a, b) => a.start.localeCompare(b.start));
+
+      const pendingTasks = state.tasks.filter(t => !t.done);
+      const urgentTasks = pendingTasks.filter(t => getDaysDiff(t.date) <= 3);
+      const doneCount = state.tasks.filter(t => t.done).length;
+      const pct = state.tasks.length ? Math.round((doneCount / state.tasks.length) * 100) : 0;
+
+      document.getElementById('statTodayClasses').textContent = todayClasses.length;
+      document.getElementById('statTodayName').textContent = 'วัน' + DAYS_TH[todayIdx];
+      document.getElementById('statUrgentTasks').textContent = urgentTasks.length;
+      document.getElementById('statProgress').textContent = pct + '%';
+      document.getElementById('statProgressSub').textContent = `${doneCount}/${state.tasks.length} งาน`;
+
+      const dashClassesEl = document.getElementById('dashTodayClasses');
+      dashClassesEl.innerHTML = todayClasses.length
+        ? todayClasses.map(c => renderClassCard(c, true)).join('')
+        : `<div class="empty-state">🎉 วัน${DAYS_TH[todayIdx]}ไม่มีคาบเรียน พักผ่อนหรือเคลียร์งานได้เลย!</div>`;
+
+      const upcoming = [...pendingTasks]
+        .sort((a, b) => (a.date + a.time).localeCompare(b.date + b.time))
+        .slice(0, 5);
+      const dashTasksEl = document.getElementById('dashUpcomingTasks');
+      dashTasksEl.innerHTML = upcoming.length
+        ? upcoming.map(t => renderTaskCard(t, true)).join('')
+        : '<div class="empty-state">✨ ไม่มีงานค้างในตอนนี้</div>';
+    }
+
+    function renderSchedule() {
+      const days = state.showWeekend ? DAY_ORDER_ALL : DAY_ORDER_WEEKDAY;
+      if (!days.includes(state.selectedDay)) state.selectedDay = days[0];
+
+      document.getElementById('toggleScheduleModeBtn').textContent =
+        state.scheduleView === 'list' ? 'มุมมองตาราง' : 'มุมมองรายวัน';
+      document.getElementById('toggleWeekendBtn').textContent =
+        state.showWeekend ? 'ซ่อน ส.-อา.' : 'แสดง ส.-อา.';
+
+      document.getElementById('scheduleListWrap').style.display = state.scheduleView === 'list' ? 'block' : 'none';
+      document.getElementById('scheduleGridWrap').style.display = state.scheduleView === 'grid' ? 'block' : 'none';
+
+      // Day pills
+      const pillsEl = document.getElementById('dayPills');
+      pillsEl.innerHTML = days.map(d => `
+        <button class="pill ${d === state.selectedDay ? 'active' : ''}" onclick="selectDay(${d})">
+          วัน${DAYS_TH[d]} (${state.classes.filter(c => Number(c.day) === d).length})
+        </button>
+      `).join('');
+
+      // Day list
+      const dayClasses = state.classes
+        .filter(c => Number(c.day) === state.selectedDay)
+        .sort((a, b) => a.start.localeCompare(b.start));
+      document.getElementById('scheduleDayList').innerHTML = dayClasses.length
+        ? dayClasses.map(c => renderClassCard(c)).join('')
+        : `<div class="empty-state">ยังไม่มีวิชาเรียนในวัน${DAYS_TH[state.selectedDay]}</div>`;
+
+      // Weekly grid
+      const table = document.getElementById('weekTable');
+      const headHtml = `<tr>${days.map(d => `<th>วัน${DAYS_TH[d]}</th>`).join('')}</tr>`;
+      const rowHtml = `<tr>${days.map(d => {
+        const list = state.classes
+          .filter(c => Number(c.day) === d)
+          .sort((a, b) => a.start.localeCompare(b.start));
+        if (!list.length) return '<td style="color:#94a3b8;text-align:center;padding:18px 6px">-</td>';
+        return `<td>${list.map(c => `
+          <div class="grid-chip" style="background:${c.color || '#4f46e5'}" onclick="openClassModal('${c.id}')">
+            <strong>${escapeHtml(c.name)}</strong>
+            <div>${c.start}–${c.end}</div>
+            ${c.room ? `<div>📍 ${escapeHtml(c.room)}</div>` : ''}
+          </div>
+        `).join('')}</td>`;
+      }).join('')}</tr>`;
+      table.innerHTML = `<thead>${headHtml}</thead><tbody>${rowHtml}</tbody>`;
+    }
+
+    function renderAssignments() {
+      let list = [...state.tasks];
+      if (state.taskFilter === 'pending') list = list.filter(t => !t.done);
+      else if (state.taskFilter === 'urgent') list = list.filter(t => !t.done && getDaysDiff(t.date) <= 3);
+      else if (state.taskFilter === 'done') list = list.filter(t => t.done);
+
+      list.sort((a, b) => {
+        if (a.done !== b.done) return a.done ? 1 : -1;
+        return (a.date + (a.time || '')).localeCompare(b.date + (b.time || ''));
+      });
+
+      const el = document.getElementById('assignmentList');
+      el.innerHTML = list.length
+        ? list.map(t => renderTaskCard(t)).join('')
+        : '<div class="empty-state">ไม่พบรายการงานในหมวดหมู่นี้</div>';
+    }
+
+    function buildWidgetHtml(size, theme) {
+      const now = new Date();
+      const todayIdx = now.getDay();
+      const todayClasses = state.classes
+        .filter(c => Number(c.day) === todayIdx)
+        .sort((a, b) => a.start.localeCompare(b.start));
+      const pendingTasks = state.tasks
+        .filter(t => !t.done)
+        .sort((a, b) => (a.date + a.time).localeCompare(b.date + b.time));
+
+      const dateLabel = now.toLocaleDateString('th-TH', { weekday: 'short', day: 'numeric', month: 'short' });
+
+      if (size === 'sm') {
+        const nextClass = todayClasses[0];
+        const nextTask = pendingTasks[0];
+        return `
+          <div class="sp-widget size-sm theme-${theme}">
+            <div class="w-head"><span>📅 StudyPlan</span><span>${dateLabel}</span></div>
+            <div style="font-size:1.45rem;font-weight:700;line-height:1.1">${todayClasses.length} คาบ</div>
+            <div style="font-size:0.78rem;opacity:0.75;margin-bottom:8px">ค้างส่ง ${pendingTasks.length} งาน</div>
+            ${nextClass ? `<div class="w-row"><span class="w-dot" style="background:${nextClass.color}"></span><span class="w-grow">${escapeHtml(nextClass.name)}</span><span class="w-time">${nextClass.start}</span></div>` : ''}
+            ${nextTask ? `<div class="w-row"><span>⏰</span><span class="w-grow">${escapeHtml(nextTask.title)}</span></div>` : ''}
+          </div>
+        `;
+      }
+
+      const maxClasses = size === 'lg' ? 4 : 2;
+      const maxTasks = size === 'lg' ? 4 : 2;
+
+      return `
+        <div class="sp-widget size-${size} theme-${theme}">
+          <div class="w-head">
+            <span>📅 StudyPlan • วัน${DAYS_TH[todayIdx]}</span>
+            <span>${dateLabel}</span>
+          </div>
+          <div class="w-section-title">ตารางเรียนวันนี้ (${todayClasses.length})</div>
+          ${todayClasses.length ? todayClasses.slice(0, maxClasses).map(c => `
+            <div class="w-row">
+              <span class="w-dot" style="background:${c.color}"></span>
+              <span class="w-grow"><strong>${escapeHtml(c.name)}</strong>${c.room ? ` · ${escapeHtml(c.room)}` : ''}</span>
+              <span class="w-time">${c.start}</span>
+            </div>
+          `).join('') : '<div class="w-row" style="opacity:0.7">ไม่มีคาบเรียนวันนี้</div>'}
+
+          <div class="w-section-title">งานที่ต้องส่ง (${pendingTasks.length})</div>
+          ${pendingTasks.length ? pendingTasks.slice(0, maxTasks).map(t => {
+            const diff = getDaysDiff(t.date);
+            const diffText = diff < 0 ? 'เลยกำหนด' : diff === 0 ? 'วันนี้' : diff === 1 ? 'พรุ่งนี้' : `${diff} วัน`;
+            return `
+              <div class="w-row">
+                ${size === 'lg'
+                  ? `<input type="checkbox" style="accent-color:#4f46e5;cursor:pointer" onchange="toggleTask('${t.id}')" />`
+                  : '<span>📝</span>'}
+                <span class="w-grow">${escapeHtml(t.title)}</span>
+                <span class="w-time">${diffText}</span>
+              </div>
+            `;
+          }).join('') : '<div class="w-row" style="opacity:0.7">เคลียร์งานครบแล้ว 🎉</div>'}
+        </div>
+      `;
+    }
+
+    function renderWidgetPreview() {
+      const size = document.getElementById('widgetSizeSelect')?.value || 'md';
+      const theme = document.getElementById('widgetThemeSelect')?.value || 'light';
+      const mount = document.getElementById('widgetPreviewMount');
+      if (mount) mount.innerHTML = buildWidgetHtml(size, theme);
+      const focusMount = document.getElementById('focusWidgetMount');
+      if (focusMount && document.getElementById('focusWidgetModal').classList.contains('open')) {
+        focusMount.innerHTML = buildWidgetHtml(size, theme);
+      }
+      if (document.body.classList.contains('widget-only-mode')) {
+        const params = new URLSearchParams(location.search);
+        document.body.innerHTML = buildWidgetHtml(params.get('size') || 'md', params.get('theme') || 'light');
+      }
+    }
+
+    async function openPiPWidget() {
+      const size = document.getElementById('widgetSizeSelect').value;
+      const theme = document.getElementById('widgetThemeSelect').value;
+
+      if ('documentPictureInPicture' in window) {
+        try {
+          const pipWin = await window.documentPictureInPicture.requestWindow({
+            width: size === 'sm' ? 240 : 380,
+            height: size === 'lg' ? 420 : 300
+          });
+          const style = document.querySelector('style').cloneNode(true);
+          pipWin.document.head.appendChild(style);
+          pipWin.document.body.style.cssText = 'padding:10px;background:transparent;margin:0;';
+          const renderInPip = () => {
+            pipWin.document.body.innerHTML = buildWidgetHtml(size, theme);
+            pipWin.document.querySelectorAll('input[type="checkbox"]').forEach((cb, idx) => {
+              const pending = state.tasks.filter(t => !t.done).sort((a, b) => (a.date + a.time).localeCompare(b.date + b.time));
+              if (pending[idx]) {
+                cb.onchange = () => { toggleTask(pending[idx].id); renderInPip(); };
+              }
+            });
+          };
+          renderInPip();
+          return;
+        } catch (e) {}
+      }
+
+      // Fallback Focus Mode (works on iPhone/iPad Safari)
+      document.getElementById('focusWidgetMount').innerHTML = buildWidgetHtml(size, theme);
+      document.getElementById('focusWidgetModal').classList.add('open');
+    }
+
+    function copyWidgetUrl() {
+      const size = document.getElementById('widgetSizeSelect').value;
+      const theme = document.getElementById('widgetThemeSelect').value;
+      const url = `${location.origin}${location.pathname}?mode=widget&size=${size}&theme=${theme}`;
+      copyToClipboard(url, 'คัดลอกลิงก์วิดเจ็ตเรียบร้อยแล้ว');
+    }
+
+    // Navigation
+    function switchTab(tabName) {
+      document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+      document.getElementById('view-' + tabName).classList.add('active');
+      document.querySelectorAll('[data-tab]').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.tab === tabName);
+      });
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function selectDay(d) { state.selectedDay = d; renderSchedule(); }
+    function toggleScheduleView() { state.scheduleView = state.scheduleView === 'list' ? 'grid' : 'list'; renderSchedule(); }
+    function toggleWeekend() { state.showWeekend = !state.showWeekend; renderSchedule(); }
+
+    // Modals & CRUD
+    function initColorSwatches() {
+      const wrap = document.getElementById('colorSwatches');
+      wrap.innerHTML = COLORS.map(c => `
+        <button type="button" class="swatch" style="background:${c}" data-color="${c}" onclick="pickColor('${c}')"></button>
+      `).join('');
+      pickColor(COLORS[0]);
+    }
+
+    function pickColor(color) {
+      document.getElementById('classColor').value = color;
+      document.querySelectorAll('.swatch').forEach(el => {
+        el.classList.toggle('active', el.dataset.color === color);
+      });
+    }
+
+    function openClassModal(id = null) {
+      document.getElementById('classForm').reset();
+      document.getElementById('classId').value = '';
+      if (id) {
+        const c = state.classes.find(x => x.id === id);
+        if (!c) return;
+        document.getElementById('classModalTitle').textContent = 'แก้ไขวิชาเรียน';
+        document.getElementById('classId').value = c.id;
+        document.getElementById('className').value = c.name;
+        document.getElementById('classCode').value = c.code || '';
+        document.getElementById('classDay').value = String(c.day);
+        document.getElementById('classStart').value = c.start;
+        document.getElementById('classEnd').value = c.end;
+        document.getElementById('classRoom').value = c.room || '';
+        document.getElementById('classTeacher').value = c.teacher || '';
+        pickColor(c.color || COLORS[0]);
+      } else {
+        document.getElementById('classModalTitle').textContent = 'เพิ่มวิชาเรียน';
+        document.getElementById('classDay').value = String(state.selectedDay);
+        pickColor(COLORS[state.classes.length % COLORS.length]);
+      }
+      document.getElementById('classModal').classList.add('open');
+    }
+
+    function saveClass(e) {
+      e.preventDefault();
+      const id = document.getElementById('classId').value;
+      const obj = {
+        id: id || 'c_' + Date.now(),
+        name: document.getElementById('className').value.trim(),
+        code: document.getElementById('classCode').value.trim(),
+        day: Number(document.getElementById('classDay').value),
+        start: document.getElementById('classStart').value,
+        end: document.getElementById('classEnd').value,
+        room: document.getElementById('classRoom').value.trim(),
+        teacher: document.getElementById('classTeacher').value.trim(),
+        color: document.getElementById('classColor').value
+      };
+      if (id) {
+        const idx = state.classes.findIndex(x => x.id === id);
+        if (idx > -1) state.classes[idx] = obj;
+      } else {
+        state.classes.push(obj);
+      }
+      state.selectedDay = obj.day;
+      saveState();
+      closeModal('classModal');
+      renderAll();
+      showToast('บันทึกวิชาเรียนแล้ว');
+    }
+
+    function deleteClass(id) {
+      if (!confirm('ลบวิชานี้ออกจากตารางเรียนใช่ไหม?')) return;
+      state.classes = state.classes.filter(x => x.id !== id);
+      saveState();
+      renderAll();
+      showToast('ลบวิชาเรียนแล้ว');
+    }
+
+    function openTaskModal(id = null) {
+      document.getElementById('taskForm').reset();
+      document.getElementById('taskId').value = '';
+      if (id) {
+        const t = state.tasks.find(x => x.id === id);
+        if (!t) return;
+        document.getElementById('taskModalTitle').textContent = 'แก้ไขกำหนดส่งงาน';
+        document.getElementById('taskId').value = t.id;
+        document.getElementById('taskTitle').value = t.title;
+        document.getElementById('taskSubject').value = t.subject || '';
+        document.getElementById('taskDate').value = t.date;
+        document.getElementById('taskTime').value = t.time || '23:59';
+        document.getElementById('taskNote').value = t.note || '';
+      } else {
+        document.getElementById('taskModalTitle').textContent = 'เพิ่มกำหนดส่งงาน';
+        document.getElementById('taskDate').value = new Date().toISOString().slice(0, 10);
+      }
+      document.getElementById('taskModal').classList.add('open');
+    }
+
+    function saveTask(e) {
+      e.preventDefault();
+      const id = document.getElementById('taskId').value;
+      const prev = id ? state.tasks.find(x => x.id === id) : null;
+      const obj = {
+        id: id || 't_' + Date.now(),
+        title: document.getElementById('taskTitle').value.trim(),
+        subject: document.getElementById('taskSubject').value.trim(),
+        date: document.getElementById('taskDate').value,
+        time: document.getElementById('taskTime').value || '23:59',
+        note: document.getElementById('taskNote').value.trim(),
+        done: prev ? prev.done : false
+      };
+      if (id) {
+        const idx = state.tasks.findIndex(x => x.id === id);
+        if (idx > -1) state.tasks[idx] = obj;
+      } else {
+        state.tasks.push(obj);
+      }
+      saveState();
+      closeModal('taskModal');
+      renderAll();
+      showToast('บันทึกกำหนดส่งงานแล้ว');
+    }
+
+    function toggleTask(id) {
+      const t = state.tasks.find(x => x.id === id);
+      if (!t) return;
+      t.done = !t.done;
+      saveState();
+      renderAll();
+      showToast(t.done ? 'ติ๊กส่งงานเรียบร้อย 🎉' : 'เปลี่ยนกลับเป็นยังไม่เสร็จ');
+    }
+
+    function deleteTask(id) {
+      if (!confirm('ลบงานนี้ใช่ไหม?')) return;
+      state.tasks = state.tasks.filter(x => x.id !== id);
+      saveState();
+      renderAll();
+      showToast('ลบงานแล้ว');
+    }
+
+    function clearSampleData() {
+      if (!confirm('ต้องการล้างตารางเรียนและงานทั้งหมดเพื่อเริ่มกรอกใหม่ใช่ไหม?')) return;
+      state.classes = [];
+      state.tasks = [];
+      saveState();
+      renderAll();
+      showToast('ล้างข้อมูลทั้งหมดแล้ว');
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.remove('open');
+    }
+
+    function updateSubjectSuggestions() {
+      const names = [...new Set(state.classes.map(c => c.name))];
+      document.getElementById('subjectSuggestions').innerHTML =
+        names.map(n => `<option value="${escapeHtml(n)}"></option>`).join('');
+    }
+
+    // Backup & Restore (Copy-Paste + JSON)
+    function copyToClipboard(text, msg) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => showToast(msg)).catch(() => fallbackCopy(text, msg));
+      } else {
+        fallbackCopy(text, msg);
+      }
+    }
+
+    function fallbackCopy(text, msg) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      ta.remove();
+      showToast(msg);
+    }
+
+    function copyBackupText() {
+      const payload = JSON.stringify({ classes: state.classes, tasks: state.tasks });
+      document.getElementById('backupTextarea').value = payload;
+      copyToClipboard(payload, 'คัดลอกข้อมูลสำรองแล้ว นำไปวางอีกเครื่องได้เลย');
+    }
+
+    function restoreBackupText() {
+      const raw = document.getElementById('backupTextarea').value.trim();
+      if (!raw) return showToast('กรุณาวางข้อความข้อมูลสำรองก่อน');
+      try {
+        const parsed = JSON.parse(raw);
+        if (!Array.isArray(parsed.classes) || !Array.isArray(parsed.tasks)) throw new Error();
+        state.classes = parsed.classes;
+        state.tasks = parsed.tasks;
+        saveState();
+        renderAll();
+        showToast('กู้คืนข้อมูลสำเร็จ!');
+      } catch (e) {
+        showToast('รูปแบบข้อมูลไม่ถูกต้อง กรุณาตรวจสอบข้อความที่วาง');
+      }
+    }
+
+    function downloadBackupJson() {
+      const payload = JSON.stringify({ classes: state.classes, tasks: state.tasks }, null, 2);
+      const blob = new Blob([payload], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `studyplan-backup-${new Date().toISOString().slice(0, 10)}.json`;
+      a.click();
+      URL.revokeObjectURL(a.href);
+      showToast('ดาวน์โหลดไฟล์สำรองแล้ว');
+    }
+
+    function importBackupJson(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        document.getElementById('backupTextarea').value = reader.result;
+        restoreBackupText();
+      };
+      reader.readAsText(file);
+      e.target.value = '';
+    }
+
+    // Event bindings & Init
+    document.querySelectorAll('[data-tab]').forEach(btn => {
+      btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+    });
+    document.querySelectorAll('#taskFilterPills .pill').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('#taskFilterPills .pill').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        state.taskFilter = btn.dataset.filter;
+        renderAssignments();
+      });
+    });
+    document.querySelectorAll('.modal-backdrop').forEach(bg => {
+      bg.addEventListener('click', (e) => {
+        if (e.target === bg) bg.classList.remove('open');
+      });
+    });
+
+    // Standalone widget mode (?mode=widget)
+    const urlParams = new URLSearchParams(location.search);
+    loadState();
+    if (urlParams.get('mode') === 'widget') {
+      document.body.classList.add('widget-only-mode');
+      document.body.innerHTML = buildWidgetHtml(urlParams.get('size') || 'md', urlParams.get('theme') || 'light');
+    } else {
+      generateAppleTouchIcon();
+      initColorSwatches();
+      updateClock();
+      setInterval(updateClock, 15000);
+      renderAll();
+    }
+  </script>
+</body>
+</html>
