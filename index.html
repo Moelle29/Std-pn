@@ -1511,9 +1511,9 @@
           <input class="form-control" id="taskTitle" required placeholder="เช่น ส่งรายงาน Lab 5" />
         </div>
         <div class="form-group">
-          <label>วิชา</label>
-          <input class="form-control" id="taskSubject" list="subjectSuggestions" placeholder="เลือกหรือพิมพ์ชื่อวิชา" />
-          <datalist id="subjectSuggestions"></datalist>
+          <label>วิชา (เลือกจากตารางเรียน)</label>
+          <select class="form-control" id="taskSubjectSelect" onchange="onSubjectSelectChange('task')"></select>
+          <input class="form-control" id="taskSubject" placeholder="พิมพ์ชื่อวิชาเอง..." style="display:none;margin-top:8px" />
         </div>
         <div class="form-row">
           <div class="form-group">
@@ -1561,8 +1561,9 @@
           </div>
         </div>
         <div class="form-group">
-          <label>ชื่อวิชาที่สอบ *</label>
-          <input class="form-control" id="examSubject" list="subjectSuggestions" required placeholder="เลือกหรือพิมพ์ชื่อวิชา" />
+          <label>ชื่อวิชาที่สอบ * (เลือกจากตารางเรียน)</label>
+          <select class="form-control" id="examSubjectSelect" onchange="onSubjectSelectChange('exam')"></select>
+          <input class="form-control" id="examSubject" placeholder="พิมพ์ชื่อวิชาที่สอบเอง..." style="display:none;margin-top:8px" />
         </div>
         <div class="form-row">
           <div class="form-group">
@@ -2384,12 +2385,13 @@
         document.getElementById('taskModalTitle').textContent = 'แก้ไขกำหนดส่งงาน';
         document.getElementById('taskId').value = t.id;
         document.getElementById('taskTitle').value = t.title;
-        document.getElementById('taskSubject').value = t.subject || '';
+        setSubjectPickerValue('task', t.subject || '');
         document.getElementById('taskDate').value = t.date;
         document.getElementById('taskTime').value = t.time || '23:59';
         document.getElementById('taskNote').value = t.note || '';
       } else {
         document.getElementById('taskModalTitle').textContent = 'เพิ่มกำหนดส่งงาน';
+        setSubjectPickerValue('task', '');
         document.getElementById('taskDate').value = new Date().toISOString().slice(0, 10);
       }
       document.getElementById('taskModal').classList.add('open');
@@ -2447,7 +2449,7 @@
         document.getElementById('examId').value = ex.id;
         document.getElementById('examType').value = ex.type || 'midterm';
         document.getElementById('examCode').value = ex.code || '';
-        document.getElementById('examSubject').value = ex.subject || '';
+        setSubjectPickerValue('exam', ex.subject || '');
         document.getElementById('examDate').value = ex.date;
         document.getElementById('examStart').value = ex.start || '09:00';
         document.getElementById('examEnd').value = ex.end || '12:00';
@@ -2455,6 +2457,7 @@
         document.getElementById('examNote').value = ex.note || '';
       } else {
         document.getElementById('examModalTitle').textContent = 'เพิ่มตารางสอบ';
+        setSubjectPickerValue('exam', '');
         document.getElementById('examDate').value = new Date().toISOString().slice(0, 10);
       }
       document.getElementById('examModal').classList.add('open');
@@ -2462,13 +2465,18 @@
 
     function saveExam(e) {
       e.preventDefault();
+      const subjectVal = document.getElementById('examSubject').value.trim();
+      if (!subjectVal) {
+        showToast('กรุณาเลือกหรือพิมพ์ชื่อวิชาที่สอบ');
+        return;
+      }
       const id = document.getElementById('examId').value;
       const prev = id ? state.exams.find(x => x.id === id) : null;
       const obj = {
         id: id || 'e_' + Date.now(),
         type: document.getElementById('examType').value,
         code: document.getElementById('examCode').value.trim(),
-        subject: document.getElementById('examSubject').value.trim(),
+        subject: subjectVal,
         date: document.getElementById('examDate').value,
         start: document.getElementById('examStart').value,
         end: document.getElementById('examEnd').value,
@@ -2519,10 +2527,80 @@
       document.getElementById(id).classList.remove('open');
     }
 
+    function getUniqueSubjects() {
+      const map = new Map();
+      state.classes.forEach(c => {
+        if (c.name && !map.has(c.name)) {
+          map.set(c.name, { name: c.name, code: c.code || '' });
+        }
+      });
+      return [...map.values()];
+    }
+
     function updateSubjectSuggestions() {
-      const names = [...new Set(state.classes.map(c => c.name))];
-      document.getElementById('subjectSuggestions').innerHTML =
-        names.map(n => `<option value="${escapeHtml(n)}"></option>`).join('');
+      const subjects = getUniqueSubjects();
+      const opts = subjects.map(s =>
+        `<option value="${escapeHtml(s.name)}">${escapeHtml(s.name)}${s.code ? ` (${escapeHtml(s.code)})` : ''}</option>`
+      ).join('');
+
+      const taskSel = document.getElementById('taskSubjectSelect');
+      if (taskSel) {
+        const cur = taskSel.value;
+        taskSel.innerHTML = `<option value="">-- ไม่ระบุวิชา --</option>${opts}<option value="__custom__">+ พิมพ์ชื่อวิชาเอง...</option>`;
+        if (cur) taskSel.value = cur;
+      }
+
+      const examSel = document.getElementById('examSubjectSelect');
+      if (examSel) {
+        const cur = examSel.value;
+        examSel.innerHTML = `<option value="">-- เลือกวิชาจากตารางเรียน --</option>${opts}<option value="__custom__">+ พิมพ์ชื่อวิชาเอง...</option>`;
+        if (cur) examSel.value = cur;
+      }
+    }
+
+    function onSubjectSelectChange(kind) {
+      const sel = document.getElementById(kind === 'task' ? 'taskSubjectSelect' : 'examSubjectSelect');
+      const inp = document.getElementById(kind === 'task' ? 'taskSubject' : 'examSubject');
+      if (sel.value === '__custom__') {
+        inp.style.display = 'block';
+        inp.value = '';
+        inp.required = (kind === 'exam');
+        inp.focus();
+      } else {
+        inp.style.display = 'none';
+        inp.required = false;
+        inp.value = sel.value;
+        if (kind === 'exam' && sel.value) {
+          const found = state.classes.find(c => c.name === sel.value);
+          if (found && found.code) {
+            document.getElementById('examCode').value = found.code;
+          }
+        }
+      }
+    }
+
+    function setSubjectPickerValue(kind, subjectName) {
+      updateSubjectSuggestions();
+      const sel = document.getElementById(kind === 'task' ? 'taskSubjectSelect' : 'examSubjectSelect');
+      const inp = document.getElementById(kind === 'task' ? 'taskSubject' : 'examSubject');
+      const subjects = getUniqueSubjects().map(s => s.name);
+
+      if (!subjectName) {
+        sel.value = '';
+        inp.style.display = 'none';
+        inp.required = false;
+        inp.value = '';
+      } else if (subjects.includes(subjectName)) {
+        sel.value = subjectName;
+        inp.style.display = 'none';
+        inp.required = false;
+        inp.value = subjectName;
+      } else {
+        sel.value = '__custom__';
+        inp.style.display = 'block';
+        inp.required = (kind === 'exam');
+        inp.value = subjectName;
+      }
     }
 
     function copyToClipboard(text, msg) {
