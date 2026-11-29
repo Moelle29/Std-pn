@@ -7,7 +7,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="StudyPlan" />
   <meta name="theme-color" id="metaThemeColor" content="#4f46e5" />
-  <title>StudyPlan — ตารางเรียน กำหนดส่งงาน & วิดเจ็ต</title>
+  <title>StudyPlan — ตารางเรียน ส่งงาน ตารางสอบ & วิดเจ็ต</title>
   <script>
     (function () {
       try {
@@ -42,6 +42,7 @@
       --primary-hover: #4338ca;
       --primary-soft: #eef2ff;
       --violet: #7c3aed;
+      --violet-soft: #f5f3ff;
       --danger: #ef4444;
       --danger-soft: #fef2f2;
       --warning: #f59e0b;
@@ -74,6 +75,8 @@
       --primary: #818cf8;
       --primary-hover: #6366f1;
       --primary-soft: rgba(99, 102, 241, 0.18);
+      --violet: #a78bfa;
+      --violet-soft: rgba(139, 92, 246, 0.18);
       --danger: #f87171;
       --danger-soft: rgba(239, 68, 68, 0.16);
       --warning: #fbbf24;
@@ -178,14 +181,14 @@
       background: transparent;
       color: var(--muted);
       font-family: inherit;
-      font-size: 0.88rem;
+      font-size: 0.85rem;
       font-weight: 600;
-      padding: 8px 16px;
+      padding: 8px 13px;
       border-radius: 10px;
       cursor: pointer;
       display: inline-flex;
       align-items: center;
-      gap: 7px;
+      gap: 6px;
       transition: all 0.2s ease;
     }
     .desktop-nav button:hover { color: var(--text); }
@@ -337,10 +340,10 @@
       background: #fff;
       color: #4338ca;
       border: none;
-      padding: 10px 16px;
+      padding: 10px 15px;
       border-radius: 12px;
       font-family: inherit;
-      font-size: 0.86rem;
+      font-size: 0.84rem;
       font-weight: 700;
       cursor: pointer;
       display: inline-flex;
@@ -354,10 +357,10 @@
       background: rgba(255, 255, 255, 0.18);
       color: #fff;
       border: 1px solid rgba(255, 255, 255, 0.3);
-      padding: 10px 16px;
+      padding: 10px 15px;
       border-radius: 12px;
       font-family: inherit;
-      font-size: 0.86rem;
+      font-size: 0.84rem;
       font-weight: 600;
       cursor: pointer;
       display: inline-flex;
@@ -371,9 +374,12 @@
     /* Stats Cards */
     .stats-grid {
       display: grid;
-      grid-template-columns: repeat(3, 1fr);
+      grid-template-columns: repeat(2, 1fr);
       gap: 12px;
       margin-bottom: 18px;
+    }
+    @media (min-width: 768px) {
+      .stats-grid { grid-template-columns: repeat(4, 1fr); }
     }
     .stat-card {
       background: var(--surface);
@@ -395,20 +401,21 @@
       margin-bottom: 8px;
     }
     .stat-ico {
-      width: 36px;
-      height: 36px;
-      border-radius: 11px;
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
       display: grid;
       place-items: center;
       flex-shrink: 0;
     }
     .stat-ico-indigo { background: var(--primary-soft); color: var(--primary); }
     .stat-ico-red { background: var(--danger-soft); color: var(--danger); }
+    .stat-ico-violet { background: var(--violet-soft); color: var(--violet); }
     .stat-ico-green { background: var(--success-soft); color: var(--success); }
 
-    .stat-label { font-size: 0.78rem; font-weight: 600; color: var(--muted); }
-    .stat-val { font-size: 1.65rem; font-weight: 800; line-height: 1.15; letter-spacing: -0.02em; }
-    .stat-sub { font-size: 0.75rem; color: var(--muted); margin-top: 3px; }
+    .stat-label { font-size: 0.77rem; font-weight: 600; color: var(--muted); }
+    .stat-val { font-size: 1.55rem; font-weight: 800; line-height: 1.15; letter-spacing: -0.02em; }
+    .stat-sub { font-size: 0.74rem; color: var(--muted); margin-top: 3px; }
     .progress-track {
       height: 6px;
       border-radius: 99px;
@@ -486,6 +493,12 @@
       box-shadow: 0 4px 12px rgba(79, 70, 229, 0.26);
     }
     .btn-primary:hover { filter: brightness(1.06); }
+    .btn-violet {
+      background: linear-gradient(135deg, #7c3aed, #9333ea);
+      color: #fff;
+      box-shadow: 0 4px 12px rgba(124, 58, 237, 0.26);
+    }
+    .btn-violet:hover { filter: brightness(1.06); }
     .btn-soft { background: var(--primary-soft); color: var(--primary); }
     .btn-soft:hover { filter: brightness(0.96); }
     .btn-outline { background: var(--surface); border-color: var(--border); color: var(--text-2); }
@@ -716,7 +729,7 @@
     .grid-chip-title { font-weight: 700; font-size: 0.83rem; line-height: 1.3; }
     .grid-chip-room { font-size: 0.73rem; opacity: 0.9; margin-top: 3px; }
 
-    /* Assignments */
+    /* Assignments & Exams */
     .task-item {
       display: flex;
       align-items: flex-start;
@@ -789,6 +802,7 @@
     .badge-success { background: var(--success-soft); color: #047857; }
     [data-theme="dark"] .badge-success { color: #34d399; }
     .badge-info { background: var(--primary-soft); color: var(--primary); }
+    .badge-violet { background: var(--violet-soft); color: var(--violet); }
     .badge-subject {
       background: var(--surface-soft);
       color: var(--text-2);
@@ -942,19 +956,19 @@
       resize: vertical;
     }
 
-    /* Bottom Floating Mobile Nav */
+    /* Bottom Floating Mobile Nav (5 tabs) */
     .bottom-nav-wrap {
       position: fixed;
       left: 0;
       right: 0;
       bottom: 0;
       z-index: 45;
-      padding: 8px 12px calc(10px + var(--safe-bottom));
+      padding: 8px 10px calc(10px + var(--safe-bottom));
       pointer-events: none;
     }
     .bottom-nav {
       pointer-events: auto;
-      max-width: 460px;
+      max-width: 500px;
       margin: 0 auto;
       background: rgba(255, 255, 255, 0.9);
       backdrop-filter: blur(20px);
@@ -963,9 +977,9 @@
       border-radius: 22px;
       box-shadow: 0 12px 32px rgba(15, 23, 42, 0.14);
       display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      padding: 6px;
-      gap: 4px;
+      grid-template-columns: repeat(5, 1fr);
+      padding: 5px;
+      gap: 2px;
     }
     [data-theme="dark"] .bottom-nav {
       background: rgba(19, 28, 49, 0.92);
@@ -977,16 +991,17 @@
       background: transparent;
       color: var(--muted);
       font-family: inherit;
-      font-size: 0.7rem;
+      font-size: 0.66rem;
       font-weight: 700;
-      padding: 7px 4px;
-      border-radius: 15px;
+      padding: 7px 2px;
+      border-radius: 14px;
       display: flex;
       flex-direction: column;
       align-items: center;
       gap: 3px;
       cursor: pointer;
       transition: 0.18s;
+      white-space: nowrap;
     }
     .bottom-nav button.active {
       color: var(--primary);
@@ -1063,12 +1078,12 @@
 
     .empty-state {
       text-align: center;
-      padding: 32px 16px;
+      padding: 28px 16px;
       color: var(--muted);
-      font-size: 0.9rem;
+      font-size: 0.88rem;
     }
     .empty-ico {
-      font-size: 2rem;
+      font-size: 1.9rem;
       margin-bottom: 6px;
       opacity: 0.8;
     }
@@ -1126,20 +1141,24 @@
 
       <nav class="desktop-nav" aria-label="เมนูหลัก">
         <button class="active" data-tab="dashboard">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/></svg>
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/></svg>
           ภาพรวม
         </button>
         <button data-tab="schedule">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
           ตารางเรียน
         </button>
         <button data-tab="assignments">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
-          กำหนดส่งงาน
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+          ส่งงาน
+        </button>
+        <button data-tab="exams">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg>
+          ตารางสอบ
         </button>
         <button data-tab="widget">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="5" y="2" width="14" height="20" rx="3"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg>
-          วิดเจ็ต & สำรอง
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="5" y="2" width="14" height="20" rx="3"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg>
+          วิดเจ็ต
         </button>
       </nav>
 
@@ -1162,16 +1181,11 @@
           <div>
             <div class="hero-date-pill" id="heroDatePill">กำลังโหลดวันที่...</div>
             <h1 class="hero-title" id="heroGreeting">พร้อมลุยตารางเรียนวันนี้แล้ว!</h1>
-            <p class="hero-sub" id="heroNextHint">กำลังตรวจสอบคาบเรียนและกำหนดส่งงาน...</p>
+            <p class="hero-sub" id="heroNextHint">กำลังตรวจสอบคาบเรียน งาน และตารางสอบ...</p>
             <div class="hero-actions">
-              <button class="btn-hero-white" onclick="openClassModal()">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
-                เพิ่มวิชาเรียน
-              </button>
-              <button class="btn-hero-glass" onclick="openTaskModal()">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
-                เพิ่มกำหนดส่งงาน
-              </button>
+              <button class="btn-hero-white" onclick="openClassModal()">+ เพิ่มวิชาเรียน</button>
+              <button class="btn-hero-glass" onclick="openTaskModal()">+ เพิ่มส่งงาน</button>
+              <button class="btn-hero-glass" onclick="openExamModal()">+ เพิ่มตารางสอบ</button>
             </div>
           </div>
           <div class="hero-right">
@@ -1186,7 +1200,7 @@
           <div class="stat-top">
             <span class="stat-label">คาบเรียนวันนี้</span>
             <div class="stat-ico stat-ico-indigo">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
             </div>
           </div>
           <div class="stat-val" id="statTodayClasses" style="color:var(--primary)">0</div>
@@ -1195,20 +1209,31 @@
 
         <div class="stat-card">
           <div class="stat-top">
-            <span class="stat-label">งานด่วน (≤3 วัน)</span>
+            <span class="stat-label">งานค้าง / ด่วน</span>
             <div class="stat-ico stat-ico-red">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
             </div>
           </div>
           <div class="stat-val" id="statUrgentTasks" style="color:var(--danger)">0</div>
-          <div class="stat-sub">ยังไม่เสร็จ</div>
+          <div class="stat-sub" id="statPendingTasksSub">ยังไม่เสร็จ 0 งาน</div>
         </div>
 
         <div class="stat-card">
           <div class="stat-top">
-            <span class="stat-label">ความคืบหน้า</span>
+            <span class="stat-label">ตารางสอบที่รอ</span>
+            <div class="stat-ico stat-ico-violet">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg>
+            </div>
+          </div>
+          <div class="stat-val" id="statUpcomingExams" style="color:var(--violet)">0</div>
+          <div class="stat-sub" id="statNextExamSub">ยังไม่มีกำหนดสอบ</div>
+        </div>
+
+        <div class="stat-card">
+          <div class="stat-top">
+            <span class="stat-label">ความคืบหน้างาน</span>
             <div class="stat-ico stat-ico-green">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><polyline points="20 6 9 17 4 12"/></svg>
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><polyline points="20 6 9 17 4 12"/></svg>
             </div>
           </div>
           <div class="stat-val" id="statProgress" style="color:var(--success)">0%</div>
@@ -1229,10 +1254,18 @@
         <div class="card">
           <div class="card-header">
             <h2 class="card-title"><span class="title-dot" style="background:#ef4444"></span>งานที่ใกล้ถึงกำหนด</h2>
-            <button class="btn btn-sm btn-outline" onclick="switchTab('assignments')">จัดการทั้งหมด</button>
+            <button class="btn btn-sm btn-outline" onclick="switchTab('assignments')">จัดการงาน</button>
           </div>
           <div id="dashUpcomingTasks"></div>
         </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title"><span class="title-dot" style="background:#7c3aed"></span>ตารางสอบที่ใกล้ถึง</h2>
+          <button class="btn btn-sm btn-outline" onclick="switchTab('exams')">ดูตารางสอบทั้งหมด</button>
+        </div>
+        <div id="dashUpcomingExams"></div>
       </div>
     </section>
 
@@ -1281,7 +1314,19 @@
       </div>
     </section>
 
-    <!-- TAB 4: WIDGET STUDIO & BACKUP -->
+    <!-- TAB 4: EXAMS -->
+    <section class="view" id="view-exams">
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title"><span class="title-dot" style="background:#7c3aed"></span>ตารางสอบ (กลางภาค / ปลายภาค)</h2>
+          <button class="btn btn-sm btn-violet" onclick="openExamModal()">+ เพิ่มวิชาสอบ</button>
+        </div>
+        <div class="pills-bar" id="examFilterPills"></div>
+        <div id="examList"></div>
+      </div>
+    </section>
+
+    <!-- TAB 5: WIDGET STUDIO & BACKUP -->
     <section class="view" id="view-widget">
       <div class="two-col">
         <div class="card">
@@ -1295,7 +1340,7 @@
               <label>ขนาดวิดเจ็ต</label>
               <select class="form-control" id="widgetSizeSelect" onchange="renderWidgetPreview()">
                 <option value="sm">เล็ก (2×2 สรุปย่อ)</option>
-                <option value="md" selected>กลาง (4×2 คาบเรียน + งาน)</option>
+                <option value="md" selected>กลาง (4×2 คาบเรียน + งาน/สอบ)</option>
                 <option value="lg">ใหญ่ (4×4 ติ๊กงานเสร็จได้จริง)</option>
               </select>
             </div>
@@ -1331,7 +1376,7 @@
             <h2 class="card-title"><span class="title-dot" style="background:#10b981"></span>สำรอง & ย้ายข้อมูลข้ามเครื่อง</h2>
           </div>
           <p style="font-size:0.84rem;color:var(--muted);margin-top:0">
-            ข้อมูลจะถูกบันทึกอัตโนมัติในเครื่องของคุณ (<code>localStorage</code>) หากต้องการย้ายตารางเรียนระหว่าง iPhone, iPad, คอม หรือส่งตารางเรียนให้เพื่อนเซกเดียวกัน กดคัดลอกแล้ววางอีกเครื่องได้เลย
+            ข้อมูลตารางเรียน งาน และตารางสอบ จะถูกบันทึกอัตโนมัติในเครื่องของคุณ (<code>localStorage</code>) สามารถคัดลอกข้อความหรือโหลดไฟล์ <code>.json</code> ไปใช้กับ Scriptable หรือย้ายไปอีกเครื่องได้ทันที
           </p>
 
           <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px">
@@ -1353,23 +1398,27 @@
     </section>
   </main>
 
-  <!-- FLOATING MOBILE BOTTOM NAV -->
+  <!-- FLOATING MOBILE BOTTOM NAV (5 TABS) -->
   <div class="bottom-nav-wrap" id="appBottomNav">
     <nav class="bottom-nav" aria-label="เมนูมือถือ">
       <button class="active" data-tab="dashboard">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/></svg>
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/></svg>
         ภาพรวม
       </button>
       <button data-tab="schedule">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
         ตารางเรียน
       </button>
       <button data-tab="assignments">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
         ส่งงาน
       </button>
+      <button data-tab="exams">
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg>
+        ตารางสอบ
+      </button>
       <button data-tab="widget">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="5" y="2" width="14" height="20" rx="3"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg>
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="5" y="2" width="14" height="20" rx="3"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg>
         วิดเจ็ต
       </button>
     </nav>
@@ -1386,12 +1435,12 @@
         <input type="hidden" id="classId" />
         <div class="form-group">
           <label>ชื่อวิชา *</label>
-          <input class="form-control" id="className" required placeholder="เช่น Embedded Systems" />
+          <input class="form-control" id="className" required placeholder="เช่น Control Systems" />
         </div>
         <div class="form-row">
           <div class="form-group">
             <label>รหัสวิชา</label>
-            <input class="form-control" id="classCode" placeholder="เช่น 2102345" />
+            <input class="form-control" id="classCode" placeholder="เช่น 51433864-64" />
           </div>
           <div class="form-group">
             <label>วันเรียน *</label>
@@ -1413,17 +1462,17 @@
           </div>
           <div class="form-group">
             <label>เวลาเลิก *</label>
-            <input type="time" class="form-control" id="classEnd" required value="12:00" />
+            <input type="time" class="form-control" id="classEnd" required value="11:50" />
           </div>
         </div>
         <div class="form-row">
           <div class="form-group">
             <label>ห้องเรียน</label>
-            <input class="form-control" id="classRoom" placeholder="เช่น ENG-402" />
+            <input class="form-control" id="classRoom" placeholder="เช่น M-718" />
           </div>
           <div class="form-group">
-            <label>อาจารย์ผู้สอน</label>
-            <input class="form-control" id="classTeacher" placeholder="เช่น อ.สมชาย" />
+            <label>กลุ่ม / อาจารย์</label>
+            <input class="form-control" id="classTeacher" placeholder="เช่น กลุ่ม 1" />
           </div>
         </div>
         <div class="form-group">
@@ -1479,6 +1528,65 @@
     </div>
   </div>
 
+  <!-- MODAL: ADD/EDIT EXAM -->
+  <div class="modal-backdrop" id="examModal">
+    <div class="modal">
+      <div class="card-header">
+        <h3 class="card-title" id="examModalTitle">เพิ่มตารางสอบ</h3>
+        <button class="icon-btn" onclick="closeModal('examModal')" aria-label="ปิด">✕</button>
+      </div>
+      <form id="examForm" onsubmit="saveExam(event)">
+        <input type="hidden" id="examId" />
+        <div class="form-row">
+          <div class="form-group">
+            <label>ประเภทการสอบ *</label>
+            <select class="form-control" id="examType">
+              <option value="midterm">สอบกลางภาค</option>
+              <option value="final">สอบปลายภาค</option>
+              <option value="quiz">สอบย่อย / อื่นๆ</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>รหัสวิชา</label>
+            <input class="form-control" id="examCode" placeholder="เช่น 51433864-64" />
+          </div>
+        </div>
+        <div class="form-group">
+          <label>ชื่อวิชาที่สอบ *</label>
+          <input class="form-control" id="examSubject" list="subjectSuggestions" required placeholder="เลือกหรือพิมพ์ชื่อวิชา" />
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>วันที่สอบ *</label>
+            <input type="date" class="form-control" id="examDate" required />
+          </div>
+          <div class="form-group">
+            <label>ห้องสอบ / รูปแบบ</label>
+            <input class="form-control" id="examRoom" placeholder="เช่น ARR-Arr หรือ สอบออนไลน์" />
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>เวลาเริ่มสอบ *</label>
+            <input type="time" class="form-control" id="examStart" required value="09:00" />
+          </div>
+          <div class="form-group">
+            <label>เวลาเลิกสอบ *</label>
+            <input type="time" class="form-control" id="examEnd" required value="12:00" />
+          </div>
+        </div>
+        <div class="form-group">
+          <label>หมายเหตุ (เช่น เนื้อหาที่ออกสอบ)</label>
+          <input class="form-control" id="examNote" placeholder="เช่น บทที่ 1-4 เอาเครื่องคิดเลขเข้าได้" />
+        </div>
+        <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:16px">
+          <button type="button" class="btn btn-outline" onclick="closeModal('examModal')">ยกเลิก</button>
+          <button type="submit" class="btn btn-violet">บันทึกตารางสอบ</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <!-- FALLBACK FOCUS WIDGET OVERLAY -->
   <div class="modal-backdrop" id="focusWidgetModal" style="align-items:center;padding:18px">
     <div style="width:100%;max-width:390px;display:flex;flex-direction:column;align-items:center;gap:14px">
@@ -1496,14 +1604,17 @@
     const DAY_ORDER_WEEKDAY = [1, 2, 3, 4, 5];
     const DAY_ORDER_ALL = [1, 2, 3, 4, 5, 6, 0];
     const COLORS = ['#4f46e5', '#0ea5e9', '#10b981', '#f59e0b', '#ef4444', '#ec4899', '#8b5cf6', '#14b8a6'];
+    const EXAM_TYPE_LABELS = { midterm: 'สอบกลางภาค', final: 'สอบปลายภาค', quiz: 'สอบย่อย' };
 
     let state = {
       classes: [],
       tasks: [],
+      exams: [],
       selectedDay: new Date().getDay(),
       scheduleView: 'list',
       showWeekend: false,
       taskFilter: 'all',
+      examFilter: 'all',
       guideOS: 'ios',
       pageTheme: 'light'
     };
@@ -1545,16 +1656,13 @@
       };
       return {
         classes: [
-          { id: 'c1', name: 'Microcontrollers & Lab', code: 'ECE-301', day: 1, start: '09:00', end: '12:00', room: 'ENG-304', teacher: 'อ.วิชัย', color: '#4f46e5' },
-          { id: 'c2', name: 'Sensors & IoT', code: 'ECE-305', day: 2, start: '13:00', end: '16:00', room: 'LAB-IoT', teacher: 'อ.สุชาติ', color: '#0ea5e9' },
-          { id: 'c3', name: 'Python Data Science', code: 'CS-210', day: 3, start: '10:00', end: '12:00', room: 'IT-202', teacher: 'อ.นภา', color: '#10b981' },
-          { id: 'c4', name: 'Embedded Linux', code: 'ECE-312', day: 4, start: '09:00', end: '12:00', room: 'ENG-401', teacher: 'อ.กิตติ', color: '#8b5cf6' },
-          { id: 'c5', name: 'PCB Design', code: 'ECE-318', day: 5, start: '13:00', end: '15:30', room: 'LAB-PCB', teacher: 'อ.ธนา', color: '#f59e0b' }
+          { id: 'c1', name: 'Control Systems', code: '51433864-64', day: 1, start: '09:00', end: '11:50', room: 'M-718', teacher: 'กลุ่ม 1', color: '#4f46e5' }
         ],
         tasks: [
-          { id: 't1', title: 'ส่งรายงาน Lab Sensor Station', subject: 'Embedded Linux', date: addDays(0), time: '23:59', note: 'อัปโหลด PDF ใน MS Teams', done: false },
-          { id: 't2', title: 'ออกแบบวงจร PCB บอร์ดขยายขา', subject: 'PCB Design', date: addDays(2), time: '18:00', note: 'ส่งไฟล์ Gerber', done: false },
-          { id: 't3', title: 'แบบฝึกหัด Pandas & Matplotlib', subject: 'Python Data Science', date: addDays(5), time: '23:59', note: 'ส่งลิงก์ Colab', done: false }
+          { id: 't1', title: 'ส่งรายงาน Lab 1', subject: 'Control Systems', date: addDays(2), time: '23:59', note: 'อัปโหลด PDF', done: false }
+        ],
+        exams: [
+          { id: 'e1', type: 'midterm', subject: 'Control Systems', code: '51433864-64', date: addDays(14), start: '09:00', end: '12:00', room: 'ARR-Arr', note: '', done: false }
         ]
       };
     }
@@ -1570,19 +1678,22 @@
           const parsed = JSON.parse(raw);
           state.classes = Array.isArray(parsed.classes) ? parsed.classes : [];
           state.tasks = Array.isArray(parsed.tasks) ? parsed.tasks : [];
+          state.exams = Array.isArray(parsed.exams) ? parsed.exams : [];
           return;
         }
       } catch (e) {}
       const def = getDefaultData();
       state.classes = def.classes;
       state.tasks = def.tasks;
+      state.exams = def.exams;
       saveState();
     }
 
     function saveState() {
       localStorage.setItem(STORAGE_KEY, JSON.stringify({
         classes: state.classes,
-        tasks: state.tasks
+        tasks: state.tasks,
+        exams: state.exams
       }));
     }
 
@@ -1655,12 +1766,12 @@
       return Math.round((target - today) / 86400000);
     }
 
-    function getDueBadge(task) {
-      if (task.done) return '<span class="badge badge-success">ส่งแล้ว</span>';
-      const diff = getDaysDiff(task.date);
-      if (diff < 0) return `<span class="badge badge-danger">เลยกำหนด ${Math.abs(diff)} วัน</span>`;
-      if (diff === 0) return '<span class="badge badge-danger">ส่งวันนี้</span>';
-      if (diff === 1) return '<span class="badge badge-warning">พรุ่งนี้</span>';
+    function getDueBadge(item, isExam = false) {
+      if (item.done) return `<span class="badge badge-success">${isExam ? 'สอบแล้ว' : 'ส่งแล้ว'}</span>`;
+      const diff = getDaysDiff(item.date);
+      if (diff < 0) return `<span class="badge badge-danger">${isExam ? 'ผ่านมาแล้ว' : 'เลยกำหนด'} ${Math.abs(diff)} วัน</span>`;
+      if (diff === 0) return `<span class="badge badge-danger">${isExam ? 'สอบวันนี้!' : 'ส่งวันนี้'}</span>`;
+      if (diff === 1) return `<span class="badge badge-warning">พรุ่งนี้</span>`;
       if (diff <= 3) return `<span class="badge badge-warning">อีก ${diff} วัน</span>`;
       return `<span class="badge badge-info">อีก ${diff} วัน</span>`;
     }
@@ -1676,7 +1787,7 @@
 
     function getSubjectColor(subjectName) {
       const found = state.classes.find(c => c.name.toLowerCase() === (subjectName || '').toLowerCase());
-      return found ? found.color : '#64748b';
+      return found ? found.color : '#7c3aed';
     }
 
     function renderClassCard(c, compact = false) {
@@ -1722,7 +1833,7 @@
           <div class="task-body">
             <div class="task-title">${escapeHtml(t.title)}</div>
             <div class="task-meta">
-              ${getDueBadge(t)}
+              ${getDueBadge(t, false)}
               ${t.subject ? `<span class="badge badge-subject"><span style="width:7px;height:7px;border-radius:50%;background:${subColor};display:inline-block"></span>${escapeHtml(t.subject)}</span>` : ''}
               <span>📅 ${dateDisp} ${t.time || ''}</span>
             </div>
@@ -1741,10 +1852,48 @@
       `;
     }
 
+    function renderExamCard(ex, compact = false) {
+      const dateDisp = ex.date ? new Date(ex.date + 'T00:00:00').toLocaleDateString('th-TH', { weekday: 'short', day: 'numeric', month: 'short', year: '2-digit' }) : '';
+      const subColor = getSubjectColor(ex.subject);
+      const typeLabel = EXAM_TYPE_LABELS[ex.type] || 'สอบ';
+      return `
+        <div class="task-item ${ex.done ? 'done' : ''}">
+          <button type="button" class="custom-check ${ex.done ? 'checked' : ''}" onclick="toggleExam('${ex.id}')" aria-label="ติ๊กสอบแล้ว">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg>
+          </button>
+          <div class="task-body">
+            <div class="task-title" style="display:flex;align-items:center;gap:7px;flex-wrap:wrap">
+              <span style="width:9px;height:9px;border-radius:50%;background:${subColor};display:inline-block;flex-shrink:0"></span>
+              <span>${escapeHtml(ex.subject)}</span>
+              ${ex.code ? `<span style="font-size:0.78rem;font-weight:600;color:var(--muted)">(${escapeHtml(ex.code)})</span>` : ''}
+            </div>
+            <div class="task-meta">
+              <span class="badge badge-violet">${typeLabel}</span>
+              ${getDueBadge(ex, true)}
+              <span>📅 ${dateDisp}</span>
+              <span>⏰ ${ex.start || ''}–${ex.end || ''}</span>
+              ${ex.room ? `<span>📍 ${escapeHtml(ex.room)}</span>` : ''}
+            </div>
+            ${ex.note ? `<div class="task-note">${escapeHtml(ex.note)}</div>` : ''}
+          </div>
+          ${compact ? '' : `
+          <div class="item-actions">
+            <button class="icon-btn" title="แก้ไข" onclick="openExamModal('${ex.id}')">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+            </button>
+            <button class="icon-btn del" title="ลบ" onclick="deleteExam('${ex.id}')">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/></svg>
+            </button>
+          </div>`}
+        </div>
+      `;
+    }
+
     function renderAll() {
       renderDashboard();
       renderSchedule();
       renderAssignments();
+      renderExams();
       renderWidgetPreview();
       updateSubjectSuggestions();
     }
@@ -1760,16 +1909,31 @@
       const doneCount = state.tasks.filter(t => t.done).length;
       const pct = state.tasks.length ? Math.round((doneCount / state.tasks.length) * 100) : 0;
 
+      const upcomingExams = state.exams
+        .filter(e => !e.done)
+        .sort((a, b) => (a.date + (a.start || '')).localeCompare(b.date + (b.start || '')));
+
       document.getElementById('statTodayClasses').textContent = todayClasses.length;
       document.getElementById('statTodayName').textContent = 'วัน' + DAYS_TH[todayIdx];
       document.getElementById('statUrgentTasks').textContent = urgentTasks.length;
+      document.getElementById('statPendingTasksSub').textContent = `ยังไม่เสร็จ ${pendingTasks.length} งาน`;
+      document.getElementById('statUpcomingExams').textContent = upcomingExams.length;
+
+      if (upcomingExams.length) {
+        const diff = getDaysDiff(upcomingExams[0].date);
+        document.getElementById('statNextExamSub').textContent =
+          diff < 0 ? 'มีสอบที่ผ่านมาแล้ว' : diff === 0 ? 'สอบวันนี้!' : `ใกล้สุดอีก ${diff} วัน`;
+      } else {
+        document.getElementById('statNextExamSub').textContent = 'ไม่มีกำหนดสอบค้าง';
+      }
+
       document.getElementById('statProgress').textContent = pct + '%';
       document.getElementById('statProgressBar').style.width = pct + '%';
       document.getElementById('statProgressSub').textContent = `${doneCount} จาก ${state.tasks.length} งาน`;
 
       const hintEl = document.getElementById('heroNextHint');
       if (todayClasses.length && urgentTasks.length) {
-        hintEl.textContent = `วันนี้มี ${todayClasses.length} คาบเรียน และมีงานด่วน ${urgentTasks.length} รายการที่ต้องส่งเร็วๆ นี้`;
+        hintEl.textContent = `วันนี้มี ${todayClasses.length} คาบเรียน และมีงานด่วน ${urgentTasks.length} รายการ`;
       } else if (todayClasses.length) {
         hintEl.textContent = `วันนี้มี ${todayClasses.length} คาบเรียน • คาบแรกเริ่ม ${todayClasses[0].start} น. (${todayClasses[0].name})`;
       } else if (urgentTasks.length) {
@@ -1778,18 +1942,20 @@
         hintEl.textContent = 'วันนี้ไม่มีคาบเรียนและไม่มีงานด่วน พักผ่อนได้เต็มที่เลย!';
       }
 
-      const dashClassesEl = document.getElementById('dashTodayClasses');
-      dashClassesEl.innerHTML = todayClasses.length
+      document.getElementById('dashTodayClasses').innerHTML = todayClasses.length
         ? todayClasses.map(c => renderClassCard(c, true)).join('')
         : `<div class="empty-state"><div class="empty-ico">🎉</div>วัน${DAYS_TH[todayIdx]}ไม่มีคาบเรียน</div>`;
 
-      const upcoming = [...pendingTasks]
+      const upcomingTasks = [...pendingTasks]
         .sort((a, b) => (a.date + a.time).localeCompare(b.date + b.time))
-        .slice(0, 5);
-      const dashTasksEl = document.getElementById('dashUpcomingTasks');
-      dashTasksEl.innerHTML = upcoming.length
-        ? upcoming.map(t => renderTaskCard(t, true)).join('')
-        : '<div class="empty-state"><div class="empty-ico">✨</div>เคลียร์งานค้างครบหมดแล้ว</div>';
+        .slice(0, 4);
+      document.getElementById('dashUpcomingTasks').innerHTML = upcomingTasks.length
+        ? upcomingTasks.map(t => renderTaskCard(t, true)).join('')
+        : '<div class="empty-state"><div class="empty-ico">✨</div>ไม่มีงานค้างในตอนนี้</div>';
+
+      document.getElementById('dashUpcomingExams').innerHTML = upcomingExams.length
+        ? upcomingExams.slice(0, 4).map(ex => renderExamCard(ex, true)).join('')
+        : '<div class="empty-state"><div class="empty-ico">🎓</div>ยังไม่มีตารางสอบที่ใกล้ถึง</div>';
     }
 
     function renderSchedule() {
@@ -1871,6 +2037,40 @@
         : '<div class="empty-state"><div class="empty-ico">📝</div>ไม่พบรายการงานในหมวดนี้</div>';
     }
 
+    function renderExams() {
+      const counts = {
+        all: state.exams.length,
+        midterm: state.exams.filter(e => e.type === 'midterm').length,
+        final: state.exams.filter(e => e.type === 'final').length,
+        done: state.exams.filter(e => e.done).length
+      };
+      const filters = [
+        { key: 'all', label: 'ทั้งหมด' },
+        { key: 'midterm', label: 'สอบกลางภาค' },
+        { key: 'final', label: 'สอบปลายภาค' },
+        { key: 'done', label: 'สอบแล้ว' }
+      ];
+      document.getElementById('examFilterPills').innerHTML = filters.map(f => `
+        <button class="pill ${state.examFilter === f.key ? 'active' : ''}" onclick="setExamFilter('${f.key}')">
+          ${f.label} <span class="cnt">${counts[f.key]}</span>
+        </button>
+      `).join('');
+
+      let list = [...state.exams];
+      if (state.examFilter === 'midterm') list = list.filter(e => e.type === 'midterm');
+      else if (state.examFilter === 'final') list = list.filter(e => e.type === 'final');
+      else if (state.examFilter === 'done') list = list.filter(e => e.done);
+
+      list.sort((a, b) => {
+        if (a.done !== b.done) return a.done ? 1 : -1;
+        return (a.date + (a.start || '')).localeCompare(b.date + (b.start || ''));
+      });
+
+      document.getElementById('examList').innerHTML = list.length
+        ? list.map(e => renderExamCard(e)).join('')
+        : '<div class="empty-state"><div class="empty-ico">🎓</div>ไม่พบรายการสอบในหมวดนี้</div>';
+    }
+
     function buildWidgetHtml(size, theme) {
       const now = new Date();
       const todayIdx = now.getDay();
@@ -1880,25 +2080,30 @@
       const pendingTasks = state.tasks
         .filter(t => !t.done)
         .sort((a, b) => (a.date + a.time).localeCompare(b.date + b.time));
+      const upcomingExams = state.exams
+        .filter(e => !e.done)
+        .sort((a, b) => (a.date + (a.start || '')).localeCompare(b.date + (b.start || '')));
 
       const dateLabel = now.toLocaleDateString('th-TH', { weekday: 'short', day: 'numeric', month: 'short' });
 
       if (size === 'sm') {
         const nextClass = todayClasses[0];
         const nextTask = pendingTasks[0];
+        const nextExam = upcomingExams[0];
         return `
           <div class="sp-widget size-sm theme-${theme}">
             <div class="w-head"><span>StudyPlan</span><span>${dateLabel}</span></div>
-            <div style="font-size:1.55rem;font-weight:800;line-height:1.1">${todayClasses.length} คาบ</div>
-            <div style="font-size:0.76rem;opacity:0.78;margin-bottom:10px">ค้างส่ง ${pendingTasks.length} งาน</div>
+            <div style="font-size:1.45rem;font-weight:800;line-height:1.1">${todayClasses.length} คาบ</div>
+            <div style="font-size:0.74rem;opacity:0.78;margin-bottom:8px">งาน ${pendingTasks.length} · สอบ ${upcomingExams.length}</div>
             ${nextClass ? `<div class="w-row"><span class="w-dot" style="background:${nextClass.color}"></span><span class="w-grow">${escapeHtml(nextClass.name)}</span><span class="w-time">${nextClass.start}</span></div>` : ''}
-            ${nextTask ? `<div class="w-row"><span>⏰</span><span class="w-grow">${escapeHtml(nextTask.title)}</span></div>` : ''}
+            ${nextTask ? `<div class="w-row"><span>📝</span><span class="w-grow">${escapeHtml(nextTask.title)}</span></div>` : nextExam ? `<div class="w-row"><span>🎓</span><span class="w-grow">${escapeHtml(nextExam.subject)}</span></div>` : ''}
           </div>
         `;
       }
 
-      const maxClasses = size === 'lg' ? 4 : 2;
-      const maxTasks = size === 'lg' ? 4 : 2;
+      const maxClasses = size === 'lg' ? 3 : 2;
+      const maxTasks = size === 'lg' ? 3 : 2;
+      const maxExams = size === 'lg' ? 2 : 1;
 
       return `
         <div class="sp-widget size-${size} theme-${theme}">
@@ -1928,7 +2133,22 @@
                 <span class="w-time">${diffText}</span>
               </div>
             `;
-          }).join('') : '<div class="w-row" style="opacity:0.75">ส่งงานครบหมดแล้ว ✨</div>'}
+          }).join('') : '<div class="w-row" style="opacity:0.75">ไม่มีงานค้าง ✨</div>'}
+
+          ${upcomingExams.length ? `
+            <div class="w-sec">สอบที่ใกล้ถึง (${upcomingExams.length})</div>
+            ${upcomingExams.slice(0, maxExams).map(ex => {
+              const diff = getDaysDiff(ex.date);
+              const diffText = diff < 0 ? 'ผ่านมาแล้ว' : diff === 0 ? 'วันนี้!' : diff === 1 ? 'พรุ่งนี้' : `${diff} วัน`;
+              return `
+                <div class="w-row">
+                  <span>🎓</span>
+                  <span class="w-grow">${escapeHtml(ex.subject)}</span>
+                  <span class="w-time">${diffText}</span>
+                </div>
+              `;
+            }).join('')}
+          ` : ''}
         </div>
       `;
     }
@@ -1960,7 +2180,7 @@
             <li>เปิดลิงก์เว็บนี้ผ่านแอป <strong>Safari</strong></li>
             <li>กดปุ่ม <strong>แชร์ (สี่เหลี่ยมมีลูกศรชี้ขึ้น)</strong> ด้านล่างหน้าจอ</li>
             <li>เลื่อนลงแล้วเลือก <strong>เพิ่มไปยังหน้าจอโฮม (Add to Home Screen)</strong></li>
-            <li>หากใช้แอปวิดเจ็ต (เช่น Widgy หรือ Scriptable) สามารถนำลิงก์ <code>?mode=widget</code> ไปแสดงเฉพาะการ์ดวิดเจ็ตได้ทันที</li>
+            <li>หากใช้วิดเจ็ต Scriptable ให้กด <strong>โหลดไฟล์ .json</strong> แล้วเซฟลงโฟลเดอร์ <code>iCloud Drive &gt; Scriptable</code></li>
           </ol>
         `;
       } else {
@@ -1984,7 +2204,7 @@
         try {
           const pipWin = await window.documentPictureInPicture.requestWindow({
             width: size === 'sm' ? 230 : 385,
-            height: size === 'lg' ? 430 : 310
+            height: size === 'lg' ? 460 : 350
           });
           const style = document.querySelector('style').cloneNode(true);
           pipWin.document.head.appendChild(style);
@@ -2027,6 +2247,7 @@
     function setScheduleView(mode) { state.scheduleView = mode; renderSchedule(); }
     function toggleWeekend() { state.showWeekend = !state.showWeekend; renderSchedule(); }
     function setTaskFilter(f) { state.taskFilter = f; renderAssignments(); }
+    function setExamFilter(f) { state.examFilter = f; renderExams(); }
 
     function initColorSwatches() {
       document.getElementById('colorSwatches').innerHTML = COLORS.map(c => `
@@ -2163,10 +2384,79 @@
       showToast('ลบงานแล้ว');
     }
 
+    function openExamModal(id = null) {
+      document.getElementById('examForm').reset();
+      document.getElementById('examId').value = '';
+      if (id) {
+        const ex = state.exams.find(x => x.id === id);
+        if (!ex) return;
+        document.getElementById('examModalTitle').textContent = 'แก้ไขตารางสอบ';
+        document.getElementById('examId').value = ex.id;
+        document.getElementById('examType').value = ex.type || 'midterm';
+        document.getElementById('examCode').value = ex.code || '';
+        document.getElementById('examSubject').value = ex.subject || '';
+        document.getElementById('examDate').value = ex.date;
+        document.getElementById('examStart').value = ex.start || '09:00';
+        document.getElementById('examEnd').value = ex.end || '12:00';
+        document.getElementById('examRoom').value = ex.room || '';
+        document.getElementById('examNote').value = ex.note || '';
+      } else {
+        document.getElementById('examModalTitle').textContent = 'เพิ่มตารางสอบ';
+        document.getElementById('examDate').value = new Date().toISOString().slice(0, 10);
+      }
+      document.getElementById('examModal').classList.add('open');
+    }
+
+    function saveExam(e) {
+      e.preventDefault();
+      const id = document.getElementById('examId').value;
+      const prev = id ? state.exams.find(x => x.id === id) : null;
+      const obj = {
+        id: id || 'e_' + Date.now(),
+        type: document.getElementById('examType').value,
+        code: document.getElementById('examCode').value.trim(),
+        subject: document.getElementById('examSubject').value.trim(),
+        date: document.getElementById('examDate').value,
+        start: document.getElementById('examStart').value,
+        end: document.getElementById('examEnd').value,
+        room: document.getElementById('examRoom').value.trim(),
+        note: document.getElementById('examNote').value.trim(),
+        done: prev ? prev.done : false
+      };
+      if (id) {
+        const idx = state.exams.findIndex(x => x.id === id);
+        if (idx > -1) state.exams[idx] = obj;
+      } else {
+        state.exams.push(obj);
+      }
+      saveState();
+      closeModal('examModal');
+      renderAll();
+      showToast('บันทึกตารางสอบแล้ว');
+    }
+
+    function toggleExam(id) {
+      const ex = state.exams.find(x => x.id === id);
+      if (!ex) return;
+      ex.done = !ex.done;
+      saveState();
+      renderAll();
+      showToast(ex.done ? 'สอบเสร็จแล้ว 1 วิชา 🎉' : 'เปลี่ยนกลับเป็นยังไม่ได้สอบ');
+    }
+
+    function deleteExam(id) {
+      if (!confirm('ลบรายการสอบนี้ใช่ไหม?')) return;
+      state.exams = state.exams.filter(x => x.id !== id);
+      saveState();
+      renderAll();
+      showToast('ลบรายการสอบแล้ว');
+    }
+
     function clearAllData() {
-      if (!confirm('ต้องการล้างตารางเรียนและงานทั้งหมดเพื่อเริ่มกรอกใหม่ใช่ไหม?')) return;
+      if (!confirm('ต้องการล้างตารางเรียน งาน และตารางสอบทั้งหมดเพื่อเริ่มกรอกใหม่ใช่ไหม?')) return;
       state.classes = [];
       state.tasks = [];
+      state.exams = [];
       saveState();
       renderAll();
       showToast('ล้างข้อมูลทั้งหมดแล้ว');
@@ -2201,7 +2491,7 @@
     }
 
     function copyBackupText() {
-      const payload = JSON.stringify({ classes: state.classes, tasks: state.tasks });
+      const payload = JSON.stringify({ classes: state.classes, tasks: state.tasks, exams: state.exams });
       document.getElementById('backupTextarea').value = payload;
       copyToClipboard(payload, 'คัดลอกข้อความสำรองแล้ว');
     }
@@ -2214,6 +2504,7 @@
         if (!Array.isArray(parsed.classes) || !Array.isArray(parsed.tasks)) throw new Error();
         state.classes = parsed.classes;
         state.tasks = parsed.tasks;
+        state.exams = Array.isArray(parsed.exams) ? parsed.exams : [];
         saveState();
         renderAll();
         showToast('กู้คืนข้อมูลสำเร็จ!');
@@ -2223,7 +2514,7 @@
     }
 
     function downloadBackupJson() {
-      const payload = JSON.stringify({ classes: state.classes, tasks: state.tasks }, null, 2);
+      const payload = JSON.stringify({ classes: state.classes, tasks: state.tasks, exams: state.exams }, null, 2);
       const blob = new Blob([payload], { type: 'application/json' });
       const a = document.createElement('a');
       a.href = URL.createObjectURL(blob);
