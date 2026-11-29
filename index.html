@@ -871,9 +871,18 @@
       transition: all 0.25s ease;
       width: 100%;
     }
-    .sp-widget.size-sm { max-width: 200px; }
-    .sp-widget.size-md { max-width: 348px; }
-    .sp-widget.size-lg { max-width: 368px; }
+    .sp-widget.size-sm { max-width: 196px; min-height: 196px; display: flex; flex-direction: column; justify-content: space-between; }
+    .sp-widget.size-md { max-width: 380px; }
+    .sp-widget.size-lg { max-width: 380px; min-height: 360px; }
+    .w-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .w-col { min-width: 0; }
+    .w-summary-bar { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 10px; }
+    .w-stat-pill { background: rgba(148, 163, 184, 0.16); border-radius: 12px; padding: 7px 6px; text-align: center; }
+    .sp-widget.theme-sunset .w-stat-pill { background: rgba(255, 255, 255, 0.18); }
+    .w-stat-num { font-size: 1.05rem; font-weight: 800; line-height: 1.1; }
+    .w-stat-lbl { font-size: 0.65rem; opacity: 0.78; margin-top: 2px; font-weight: 600; }
+    .w-chk { width: 17px; height: 17px; border-radius: 50%; border: 2px solid currentColor; opacity: 0.65; background: transparent; cursor: pointer; flex-shrink: 0; display: grid; place-items: center; padding: 0; transition: 0.15s; }
+    .w-chk:hover { opacity: 1; background: rgba(79, 70, 229, 0.18); }
 
     .sp-widget.theme-light {
       background: rgba(255, 255, 255, 0.92);
@@ -2086,69 +2095,113 @@
 
       const dateLabel = now.toLocaleDateString('th-TH', { weekday: 'short', day: 'numeric', month: 'short' });
 
+      // 1. SMALL (2x2) — Compact summary
       if (size === 'sm') {
         const nextClass = todayClasses[0];
         const nextTask = pendingTasks[0];
         const nextExam = upcomingExams[0];
         return `
           <div class="sp-widget size-sm theme-${theme}">
-            <div class="w-head"><span>StudyPlan</span><span>${dateLabel}</span></div>
-            <div style="font-size:1.45rem;font-weight:800;line-height:1.1">${todayClasses.length} คาบ</div>
-            <div style="font-size:0.74rem;opacity:0.78;margin-bottom:8px">งาน ${pendingTasks.length} · สอบ ${upcomingExams.length}</div>
-            ${nextClass ? `<div class="w-row"><span class="w-dot" style="background:${nextClass.color}"></span><span class="w-grow">${escapeHtml(nextClass.name)}</span><span class="w-time">${nextClass.start}</span></div>` : ''}
-            ${nextTask ? `<div class="w-row"><span>📝</span><span class="w-grow">${escapeHtml(nextTask.title)}</span></div>` : nextExam ? `<div class="w-row"><span>🎓</span><span class="w-grow">${escapeHtml(nextExam.subject)}</span></div>` : ''}
+            <div>
+              <div class="w-head"><span>StudyPlan</span><span>${dateLabel}</span></div>
+              <div style="font-size:1.55rem;font-weight:800;line-height:1.1">${todayClasses.length} คาบ</div>
+              <div style="font-size:0.74rem;opacity:0.78;margin-top:2px">งาน ${pendingTasks.length} · สอบ ${upcomingExams.length}</div>
+            </div>
+            <div style="margin-top:10px">
+              ${nextClass ? `<div class="w-row"><span class="w-dot" style="background:${nextClass.color}"></span><span class="w-grow">${escapeHtml(nextClass.name)}</span><span class="w-time">${nextClass.start}</span></div>` : '<div class="w-row" style="opacity:0.75">ไม่มีเรียนวันนี้ 🎉</div>'}
+              ${nextTask ? `<div class="w-row"><span>📝</span><span class="w-grow">${escapeHtml(nextTask.title)}</span></div>` : nextExam ? `<div class="w-row"><span>🎓</span><span class="w-grow">${escapeHtml(nextExam.subject)}</span></div>` : ''}
+            </div>
           </div>
         `;
       }
 
-      const maxClasses = size === 'lg' ? 3 : 2;
-      const maxTasks = size === 'lg' ? 3 : 2;
-      const maxExams = size === 'lg' ? 2 : 1;
+      // 2. MEDIUM (4x2) — 2-Column split (Left: Classes, Right: Tasks + Exam)
+      if (size === 'md') {
+        return `
+          <div class="sp-widget size-md theme-${theme}">
+            <div class="w-head">
+              <span>📅 StudyPlan • วัน${DAYS_TH[todayIdx]}</span>
+              <span>${dateLabel}</span>
+            </div>
+            <div class="w-cols">
+              <div class="w-col">
+                <div class="w-sec" style="margin-top:0">เรียนวันนี้ (${todayClasses.length})</div>
+                ${todayClasses.length ? todayClasses.slice(0, 3).map(c => `
+                  <div class="w-row">
+                    <span class="w-dot" style="background:${c.color}"></span>
+                    <span class="w-grow">${escapeHtml(c.name)}</span>
+                    <span class="w-time">${c.start}</span>
+                  </div>
+                `).join('') : '<div class="w-row" style="opacity:0.75">ว่างทั้งวัน 🎉</div>'}
+              </div>
+              <div class="w-col">
+                <div class="w-sec" style="margin-top:0">งาน & สอบ</div>
+                ${pendingTasks.slice(0, 2).map(t => {
+                  const diff = getDaysDiff(t.date);
+                  const diffText = diff < 0 ? 'เลย' : diff === 0 ? 'วันนี้' : `${diff}ว.`;
+                  return `<div class="w-row"><span>📝</span><span class="w-grow">${escapeHtml(t.title)}</span><span class="w-time">${diffText}</span></div>`;
+                }).join('')}
+                ${upcomingExams.slice(0, pendingTasks.length ? 1 : 2).map(ex => {
+                  const diff = getDaysDiff(ex.date);
+                  const diffText = diff === 0 ? 'วันนี้!' : `${diff}ว.`;
+                  return `<div class="w-row"><span>🎓</span><span class="w-grow">${escapeHtml(ex.subject)}</span><span class="w-time">${diffText}</span></div>`;
+                }).join('')}
+                ${!pendingTasks.length && !upcomingExams.length ? '<div class="w-row" style="opacity:0.75">เคลียร์ครบแล้ว ✨</div>' : ''}
+              </div>
+            </div>
+          </div>
+        `;
+      }
 
+      // 3. LARGE (4x4) — Full Dashboard with summary bar, full classes, interactive checklist, and exams
       return `
-        <div class="sp-widget size-${size} theme-${theme}">
+        <div class="sp-widget size-lg theme-${theme}">
           <div class="w-head">
             <span>📅 StudyPlan • วัน${DAYS_TH[todayIdx]}</span>
             <span>${dateLabel}</span>
           </div>
-          <div class="w-sec">ตารางเรียนวันนี้ (${todayClasses.length})</div>
-          ${todayClasses.length ? todayClasses.slice(0, maxClasses).map(c => `
+
+          <div class="w-summary-bar">
+            <div class="w-stat-pill"><div class="w-stat-num">${todayClasses.length}</div><div class="w-stat-lbl">คาบวันนี้</div></div>
+            <div class="w-stat-pill"><div class="w-stat-num">${pendingTasks.length}</div><div class="w-stat-lbl">งานค้าง</div></div>
+            <div class="w-stat-pill"><div class="w-stat-num">${upcomingExams.length}</div><div class="w-stat-lbl">ตารางสอบ</div></div>
+          </div>
+
+          <div class="w-sec">📚 ตารางเรียนวันนี้ (${todayClasses.length})</div>
+          ${todayClasses.length ? todayClasses.slice(0, 4).map(c => `
             <div class="w-row">
               <span class="w-dot" style="background:${c.color}"></span>
               <span class="w-grow"><strong>${escapeHtml(c.name)}</strong>${c.room ? ` · ${escapeHtml(c.room)}` : ''}</span>
-              <span class="w-time">${c.start}</span>
+              <span class="w-time">${c.start}–${c.end}</span>
             </div>
           `).join('') : '<div class="w-row" style="opacity:0.75">ไม่มีคาบเรียนวันนี้ 🎉</div>'}
 
-          <div class="w-sec">กำหนดส่งงาน (${pendingTasks.length})</div>
-          ${pendingTasks.length ? pendingTasks.slice(0, maxTasks).map(t => {
+          <div class="w-sec">📝 งานที่ต้องทำ — กดติ๊กเสร็จได้ (${pendingTasks.length})</div>
+          ${pendingTasks.length ? pendingTasks.slice(0, 4).map(t => {
             const diff = getDaysDiff(t.date);
-            const diffText = diff < 0 ? 'เลยกำหนด' : diff === 0 ? 'วันนี้' : diff === 1 ? 'พรุ่งนี้' : `${diff} วัน`;
+            const diffText = diff < 0 ? 'เลยกำหนด' : diff === 0 ? 'ส่งวันนี้' : diff === 1 ? 'พรุ่งนี้' : `อีก ${diff} วัน`;
             return `
               <div class="w-row">
-                ${size === 'lg'
-                  ? `<input type="checkbox" style="width:15px;height:15px;accent-color:#4f46e5;cursor:pointer;flex-shrink:0" onchange="toggleTask('${t.id}')" />`
-                  : '<span>📝</span>'}
+                <button type="button" class="w-chk" title="ติ๊กส่งงานแล้ว" onclick="toggleTask('${t.id}')"></button>
                 <span class="w-grow">${escapeHtml(t.title)}</span>
                 <span class="w-time">${diffText}</span>
               </div>
             `;
-          }).join('') : '<div class="w-row" style="opacity:0.75">ไม่มีงานค้าง ✨</div>'}
+          }).join('') : '<div class="w-row" style="opacity:0.75">ส่งงานครบหมดแล้ว ✨</div>'}
 
-          ${upcomingExams.length ? `
-            <div class="w-sec">สอบที่ใกล้ถึง (${upcomingExams.length})</div>
-            ${upcomingExams.slice(0, maxExams).map(ex => {
-              const diff = getDaysDiff(ex.date);
-              const diffText = diff < 0 ? 'ผ่านมาแล้ว' : diff === 0 ? 'วันนี้!' : diff === 1 ? 'พรุ่งนี้' : `${diff} วัน`;
-              return `
-                <div class="w-row">
-                  <span>🎓</span>
-                  <span class="w-grow">${escapeHtml(ex.subject)}</span>
-                  <span class="w-time">${diffText}</span>
-                </div>
-              `;
-            }).join('')}
-          ` : ''}
+          <div class="w-sec">🎓 ตารางสอบที่ใกล้ถึง (${upcomingExams.length})</div>
+          ${upcomingExams.length ? upcomingExams.slice(0, 3).map(ex => {
+            const diff = getDaysDiff(ex.date);
+            const diffText = diff < 0 ? 'ผ่านแล้ว' : diff === 0 ? 'สอบวันนี้!' : diff === 1 ? 'พรุ่งนี้' : `อีก ${diff} วัน`;
+            const typeLabel = EXAM_TYPE_LABELS[ex.type] || 'สอบ';
+            return `
+              <div class="w-row">
+                <span class="w-dot" style="background:#8b5cf6"></span>
+                <span class="w-grow">[${typeLabel}] ${escapeHtml(ex.subject)}</span>
+                <span class="w-time">${diffText}</span>
+              </div>
+            `;
+          }).join('') : '<div class="w-row" style="opacity:0.75">ยังไม่มีกำหนดสอบ</div>'}
         </div>
       `;
     }
