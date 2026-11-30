@@ -1195,6 +1195,7 @@
               <button class="btn-hero-white" onclick="openClassModal()">+ เพิ่มวิชาเรียน</button>
               <button class="btn-hero-glass" onclick="openTaskModal()">+ เพิ่มส่งงาน</button>
               <button class="btn-hero-glass" onclick="openExamModal()">+ เพิ่มตารางสอบ</button>
+              <button class="btn-hero-glass" onclick="syncToShortcut()">⚡ ซิงก์วิดเจ็ต</button>
             </div>
           </div>
           <div class="hero-right">
@@ -1384,8 +1385,19 @@
           <div class="card-header">
             <h2 class="card-title"><span class="title-dot" style="background:#10b981"></span>สำรอง & ย้ายข้อมูลข้ามเครื่อง</h2>
           </div>
+          <div style="background:var(--primary-soft);border:1px solid var(--border);border-radius:16px;padding:14px;margin-bottom:14px">
+            <div style="font-weight:800;font-size:0.9rem;color:var(--primary);margin-bottom:4px">⚡ ซิงก์เข้าวิดเจ็ต 1 แตะ (Apple Shortcuts)</div>
+            <div style="font-size:0.8rem;color:var(--text-2);margin-bottom:10px">
+              ส่งข้อมูลตารางเรียน งาน และข้อสอบไปบันทึกทับไฟล์ <code>studyplan-sync.json</code> ใน Scriptable อัตโนมัติ ไม่ต้องเลือกโฟลเดอร์เอง
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+              <input class="form-control" id="shortcutNameInput" value="StudyPlanSync" placeholder="ชื่อคำสั่งลัด" style="flex:1;min-width:140px;padding:8px 11px;font-size:0.84rem" oninput="saveShortcutName()" />
+              <button class="btn btn-primary btn-sm" onclick="syncToShortcut()">⚡ ซิงก์เข้าวิดเจ็ต</button>
+            </div>
+          </div>
+
           <p style="font-size:0.84rem;color:var(--muted);margin-top:0">
-            ข้อมูลตารางเรียน งาน และตารางสอบ จะถูกบันทึกอัตโนมัติในเครื่องของคุณ (<code>localStorage</code>) สามารถคัดลอกข้อความหรือโหลดไฟล์ <code>.json</code> ไปใช้กับ Scriptable หรือย้ายไปอีกเครื่องได้ทันที
+            ข้อมูลตารางเรียน งาน และตารางสอบ จะถูกบันทึกอัตโนมัติในเครื่องของคุณ (<code>localStorage</code>) สามารถคัดลอกข้อความหรือโหลดไฟล์ <code>.json</code> เพื่อย้ายไปอีกเครื่องได้ทันที
           </p>
 
           <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px">
@@ -1610,6 +1622,7 @@
   <script>
     const STORAGE_KEY = 'studyplan_data_v1';
     const THEME_KEY = 'studyplan_theme_v1';
+    const SHORTCUT_KEY = 'studyplan_shortcut_name_v1';
     const DAYS_TH = ['อาทิตย์', 'จันทร์', 'อังคาร', 'พุธ', 'พฤหัสบดี', 'ศุกร์', 'เสาร์'];
     const DAY_ORDER_WEEKDAY = [1, 2, 3, 4, 5];
     const DAY_ORDER_ALL = [1, 2, 3, 4, 5, 6, 0];
@@ -2621,6 +2634,37 @@
       showToast(msg);
     }
 
+    function loadShortcutName() {
+      try {
+        const saved = localStorage.getItem(SHORTCUT_KEY);
+        const el = document.getElementById('shortcutNameInput');
+        if (saved && el) el.value = saved;
+      } catch (e) {}
+    }
+
+    function saveShortcutName() {
+      try {
+        const el = document.getElementById('shortcutNameInput');
+        if (el) localStorage.setItem(SHORTCUT_KEY, el.value.trim() || 'StudyPlanSync');
+      } catch (e) {}
+    }
+
+    function syncToShortcut() {
+      const el = document.getElementById('shortcutNameInput');
+      const shortcutName = (el?.value || localStorage.getItem(SHORTCUT_KEY) || 'StudyPlanSync').trim() || 'StudyPlanSync';
+      try { localStorage.setItem(SHORTCUT_KEY, shortcutName); } catch (e) {}
+
+      const payload = JSON.stringify({
+        classes: state.classes,
+        tasks: state.tasks,
+        exams: state.exams
+      });
+
+      const url = `shortcuts://run-shortcut?name=${encodeURIComponent(shortcutName)}&input=text&text=${encodeURIComponent(payload)}`;
+      showToast(`กำลังซิงก์ผ่านคำสั่งลัด "${shortcutName}"...`);
+      window.location.href = url;
+    }
+
     function copyBackupText() {
       const payload = JSON.stringify({ classes: state.classes, tasks: state.tasks, exams: state.exams });
       document.getElementById('backupTextarea').value = payload;
@@ -2683,6 +2727,7 @@
       document.body.innerHTML = buildWidgetHtml(urlParams.get('size') || 'md', urlParams.get('theme') || 'light');
     } else {
       applyPageTheme(state.pageTheme, false);
+      loadShortcutName();
       generateAppleTouchIcon();
       initColorSwatches();
       setGuideOS('ios');
