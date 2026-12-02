@@ -1097,6 +1097,129 @@
       opacity: 0.8;
     }
 
+
+    /* Class Status & New Feature Styles */
+    .class-item.status-cancelled {
+      opacity: 0.62;
+      background: var(--surface-soft);
+      border-style: dashed;
+    }
+    .class-item.status-cancelled .class-name {
+      text-decoration: line-through;
+      color: var(--muted);
+    }
+    .class-item.status-online {
+      border-color: #38bdf8;
+      background: linear-gradient(135deg, rgba(14, 165, 233, 0.06), rgba(99, 102, 241, 0.04));
+    }
+    [data-theme="dark"] .class-item.status-online {
+      border-color: rgba(56, 189, 248, 0.55);
+      background: linear-gradient(135deg, rgba(14, 165, 233, 0.14), rgba(99, 102, 241, 0.10));
+    }
+    .status-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      margin-top: 9px;
+      padding-top: 8px;
+      border-top: 1px dashed var(--border);
+    }
+    .status-chip {
+      border: 1px solid var(--border);
+      background: var(--surface-soft);
+      color: var(--muted);
+      font-family: inherit;
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 4px 9px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: 0.15s;
+    }
+    .status-chip:hover { color: var(--text); }
+    .status-chip.active-normal {
+      background: var(--success-soft);
+      color: #047857;
+      border-color: rgba(16, 185, 129, 0.35);
+    }
+    [data-theme="dark"] .status-chip.active-normal { color: #34d399; }
+    .status-chip.active-online {
+      background: rgba(14, 165, 233, 0.16);
+      color: #0284c7;
+      border-color: rgba(14, 165, 233, 0.45);
+    }
+    [data-theme="dark"] .status-chip.active-online { color: #38bdf8; }
+    .status-chip.active-cancelled {
+      background: var(--danger-soft);
+      color: var(--danger);
+      border-color: rgba(239, 68, 68, 0.4);
+    }
+    .online-link-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-top: 7px;
+      flex-wrap: wrap;
+    }
+    .online-link-anchor {
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: #0284c7;
+      background: rgba(14, 165, 233, 0.12);
+      padding: 3px 9px;
+      border-radius: 8px;
+      text-decoration: none;
+      max-width: 100%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    [data-theme="dark"] .online-link-anchor { color: #38bdf8; }
+    .feature-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 14px;
+      padding: 10px 12px;
+      border-radius: 14px;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+    }
+    .badge-online {
+      background: rgba(14, 165, 233, 0.16);
+      color: #0284c7;
+    }
+    [data-theme="dark"] .badge-online { color: #38bdf8; }
+    .png-preview-wrap {
+      width: 100%;
+      overflow: hidden;
+      border-radius: 16px;
+      border: 1px solid var(--border);
+      background: var(--surface-soft);
+      margin-bottom: 14px;
+    }
+    .png-preview-wrap canvas {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+    .sound-box {
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px;
+      margin-bottom: 14px;
+    }
+    .ics-btn-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 8px;
+    }
+    @media (min-width: 480px) {
+      .ics-btn-grid { grid-template-columns: 1fr 1fr; }
+    }
+
     /* Toast */
     .toast {
       position: fixed;
@@ -1195,6 +1318,7 @@
               <button class="btn-hero-white" onclick="openClassModal()">+ เพิ่มวิชาเรียน</button>
               <button class="btn-hero-glass" onclick="openTaskModal()">+ เพิ่มส่งงาน</button>
               <button class="btn-hero-glass" onclick="openExamModal()">+ เพิ่มตารางสอบ</button>
+              <button class="btn-hero-glass" onclick="openIcsModal()">📅 ปฏิทิน & แจ้งเตือน</button>
               <button class="btn-hero-glass" onclick="syncToShortcut()">⚡ ซิงก์วิดเจ็ต</button>
             </div>
           </div>
@@ -1294,6 +1418,12 @@
           </div>
         </div>
 
+        <div class="feature-toolbar">
+          <button class="btn btn-sm btn-soft" onclick="openPngModal()">📸 บันทึกรูปตาราง (PNG)</button>
+          <button class="btn btn-sm btn-outline" onclick="openIcsModal()">📅 ส่งเข้าปฏิทิน (.ics)</button>
+          <button class="btn btn-sm btn-outline" onclick="resetAllClassStatus()">🔄 รีเซ็ตสถานะสัปดาห์นี้</button>
+        </div>
+
         <div id="scheduleListWrap">
           <div class="pills-bar" id="dayPills"></div>
           <div id="scheduleDayList"></div>
@@ -1317,7 +1447,10 @@
       <div class="card">
         <div class="card-header">
           <h2 class="card-title"><span class="title-dot" style="background:#f59e0b"></span>กำหนดส่งงานและการบ้าน</h2>
-          <button class="btn btn-sm btn-primary" onclick="openTaskModal()">+ เพิ่มงานใหม่</button>
+          <div style="display:flex;gap:6px;flex-wrap:wrap">
+            <button class="btn btn-sm btn-outline" onclick="openIcsModal()">📅 ปฏิทิน (.ics)</button>
+            <button class="btn btn-sm btn-primary" onclick="openTaskModal()">+ เพิ่มงานใหม่</button>
+          </div>
         </div>
         <div class="pills-bar" id="taskFilterPills"></div>
         <div id="assignmentList"></div>
@@ -1329,7 +1462,10 @@
       <div class="card">
         <div class="card-header">
           <h2 class="card-title"><span class="title-dot" style="background:#7c3aed"></span>ตารางสอบ (กลางภาค / ปลายภาค)</h2>
-          <button class="btn btn-sm btn-violet" onclick="openExamModal()">+ เพิ่มวิชาสอบ</button>
+          <div style="display:flex;gap:6px;flex-wrap:wrap">
+            <button class="btn btn-sm btn-outline" onclick="openIcsModal()">📅 ปฏิทิน (.ics)</button>
+            <button class="btn btn-sm btn-violet" onclick="openExamModal()">+ เพิ่มวิชาสอบ</button>
+          </div>
         </div>
         <div class="pills-bar" id="examFilterPills"></div>
         <div id="examList"></div>
@@ -1497,6 +1633,10 @@
           </div>
         </div>
         <div class="form-group">
+          <label>ลิงก์เรียนออนไลน์ (ถ้ามี)</label>
+          <input type="url" class="form-control" id="classOnlineLink" placeholder="เช่น https://teams.microsoft.com/..." />
+        </div>
+        <div class="form-group">
           <label>สีประจำวิชา</label>
           <div class="color-swatches" id="colorSwatches"></div>
           <input type="hidden" id="classColor" value="#4f46e5" />
@@ -1606,6 +1746,103 @@
           <button type="submit" class="btn btn-violet">บันทึกตารางสอบ</button>
         </div>
       </form>
+    </div>
+  </div>
+
+  <!-- MODAL: EXPORT CALENDAR (.ICS) & ALERT SOUND -->
+  <div class="modal-backdrop" id="icsModal">
+    <div class="modal">
+      <div class="card-header">
+        <h3 class="card-title">📅 ส่งเข้าปฏิทินมือถือ (.ics) & แจ้งเตือน</h3>
+        <button class="icon-btn" onclick="closeModal('icsModal')" aria-label="ปิด">✕</button>
+      </div>
+      <p style="font-size:0.83rem;color:var(--muted);margin-top:0">
+        ส่งออกตารางเรียน งาน หรือวันสอบเป็นไฟล์ <code>.ics</code> เพื่อนำเข้าแอป <strong>Apple Calendar / Google Calendar</strong> พร้อมตั้งเสียงแจ้งเตือนล่วงหน้าอัตโนมัติ
+      </p>
+
+      <div class="form-row" style="margin-bottom:12px">
+        <div class="form-group" style="margin-bottom:0">
+          <label>แจ้งเตือนล่วงหน้า</label>
+          <select class="form-control" id="icsReminderSelect">
+            <option value="15">ก่อน 15 นาที</option>
+            <option value="30" selected>ก่อน 30 นาที</option>
+            <option value="60">ก่อน 1 ชั่วโมง</option>
+            <option value="1440">ก่อน 1 วัน</option>
+          </select>
+        </div>
+        <div class="form-group" style="margin-bottom:0">
+          <label>วนซ้ำตารางเรียน</label>
+          <select class="form-control" id="icsWeeksSelect">
+            <option value="8">8 สัปดาห์</option>
+            <option value="15" selected>15 สัปดาห์ (1 เทอม)</option>
+            <option value="20">20 สัปดาห์</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="sound-box">
+        <div style="font-size:0.8rem;font-weight:700;margin-bottom:8px;color:var(--text-2)">🔔 ทดสอบเสียงแจ้งเตือน (ตัวอย่าง)</div>
+        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+          <select class="form-control" id="alertSoundStyle" style="flex:1;min-width:150px;padding:8px 10px;font-size:0.84rem">
+            <option value="chime">นุ่มนวล (Soft Chime)</option>
+            <option value="bell">กระดิ่งชัดเจน (Class Bell)</option>
+            <option value="pulse">แจ้งเตือนด่วน (Urgent Pulse)</option>
+          </select>
+          <button type="button" class="btn btn-sm btn-soft" onclick="playAlertSound()">🔊 เล่นเสียง</button>
+        </div>
+      </div>
+
+      <div class="ics-btn-grid">
+        <button type="button" class="btn btn-primary" onclick="exportAllIcs('classes')">📚 ตารางเรียนทั้งหมด</button>
+        <button type="button" class="btn btn-outline" onclick="exportAllIcs('tasks')">📝 งานที่ยังไม่เสร็จ</button>
+        <button type="button" class="btn btn-violet" onclick="exportAllIcs('exams')">🎓 ตารางสอบทั้งหมด</button>
+        <button type="button" class="btn btn-soft" onclick="exportAllIcs('all')">📦 รวมทุกอย่างไฟล์เดียว</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: EXPORT SCHEDULE PNG -->
+  <div class="modal-backdrop" id="pngModal">
+    <div class="modal" style="max-width:640px">
+      <div class="card-header">
+        <h3 class="card-title">📸 บันทึกรูปตารางเรียน (PNG)</h3>
+        <button class="icon-btn" onclick="closeModal('pngModal')" aria-label="ปิด">✕</button>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>หัวข้อตาราง</label>
+          <input class="form-control" id="pngTitleInput" value="ตารางเรียน StudyPlan" oninput="renderScheduleCanvas()" />
+        </div>
+        <div class="form-group">
+          <label>ข้อความรอง (เช่น เทอม/คณะ)</label>
+          <input class="form-control" id="pngSubInput" value="ภาคการศึกษาที่ 2/2569" oninput="renderScheduleCanvas()" />
+        </div>
+      </div>
+      <div class="form-row" style="margin-bottom:12px">
+        <div class="form-group" style="margin-bottom:0">
+          <label>ธีมสีรูปภาพ</label>
+          <select class="form-control" id="pngThemeSelect" onchange="renderScheduleCanvas()">
+            <option value="light">ขาวสะอาดตา (Light Clean)</option>
+            <option value="dark">ดาร์กโหมด (Dark Pro)</option>
+            <option value="lavender">พาสเทลลาเวนเดอร์</option>
+          </select>
+        </div>
+        <div class="form-group" style="margin-bottom:0;display:flex;align-items:flex-end">
+          <label style="display:flex;align-items:center;gap:8px;cursor:pointer;margin:0;padding:10px 12px;border:1px solid var(--border);border-radius:12px;width:100%;background:var(--surface-soft)">
+            <input type="checkbox" id="pngWeekendCheck" onchange="renderScheduleCanvas()" style="width:16px;height:16px;accent-color:#4f46e5" />
+            <span>รวมวันเสาร์–อาทิตย์</span>
+          </label>
+        </div>
+      </div>
+
+      <div class="png-preview-wrap">
+        <canvas id="schedulePngCanvas" width="1400" height="860"></canvas>
+      </div>
+
+      <div style="display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap">
+        <button type="button" class="btn btn-outline" onclick="closeModal('pngModal')">ปิด</button>
+        <button type="button" class="btn btn-primary" onclick="downloadSchedulePng()">⬇️ บันทึกรูปภาพ (.png)</button>
+      </div>
     </div>
   </div>
 
@@ -1813,27 +2050,55 @@
       return found ? found.color : '#7c3aed';
     }
 
+    function getClassStatus(c) {
+      return c.status === 'online' || c.status === 'cancelled' ? c.status : 'normal';
+    }
+
     function renderClassCard(c, compact = false) {
-      const nowActive = isClassNow(c);
+      const status = getClassStatus(c);
+      const nowActive = status !== 'cancelled' && isClassNow(c);
+      const statusBadge = status === 'online'
+        ? '<span class="badge badge-online">💻 ย้ายออนไลน์</span>'
+        : status === 'cancelled'
+          ? '<span class="badge badge-danger">🚫 งดคลาส</span>'
+          : '';
+
+      const linkHtml = c.onlineLink ? `
+        <div class="online-link-row">
+          <a class="online-link-anchor" href="${escapeHtml(c.onlineLink)}" target="_blank" rel="noopener noreferrer">🔗 เปิดลิงก์เรียนออนไลน์</a>
+        </div>` : '';
+
       return `
-        <div class="class-item ${nowActive ? 'now-playing' : ''}">
-          <div class="color-bar" style="background:${c.color || '#4f46e5'}"></div>
+        <div class="class-item ${nowActive ? 'now-playing' : ''} ${status !== 'normal' ? 'status-' + status : ''}">
+          <div class="color-bar" style="background:${status === 'cancelled' ? '#94a3b8' : (c.color || '#4f46e5')}"></div>
           <div class="class-body">
             <div class="class-top">
               <div class="class-name">
                 ${escapeHtml(c.name)}
                 ${nowActive ? '<span class="live-badge"><span class="live-dot"></span>กำลังเรียน</span>' : ''}
+                ${statusBadge}
               </div>
               <div class="class-time">${c.start} – ${c.end}</div>
             </div>
             <div class="class-meta">
               ${c.code ? `<span class="meta-tag">🔖 ${escapeHtml(c.code)}</span>` : ''}
-              ${c.room ? `<span class="meta-tag">📍 ${escapeHtml(c.room)}</span>` : ''}
+              ${c.room ? `<span class="meta-tag">📍 ${status === 'online' ? 'ออนไลน์ (เดิม ' + escapeHtml(c.room) + ')' : escapeHtml(c.room)}</span>` : ''}
               ${c.teacher ? `<span class="meta-tag">👤 ${escapeHtml(c.teacher)}</span>` : ''}
             </div>
+            ${linkHtml}
+            ${compact ? '' : `
+            <div class="status-bar">
+              <button type="button" class="status-chip ${status === 'normal' ? 'active-normal' : ''}" onclick="setClassStatus('${c.id}','normal')">ปกติ</button>
+              <button type="button" class="status-chip ${status === 'online' ? 'active-online' : ''}" onclick="setClassStatus('${c.id}','online')">💻 ย้ายออนไลน์</button>
+              <button type="button" class="status-chip ${status === 'cancelled' ? 'active-cancelled' : ''}" onclick="setClassStatus('${c.id}','cancelled')">🚫 งดคลาส</button>
+              ${status === 'online' ? `<button type="button" class="status-chip" onclick="promptClassOnlineLink('${c.id}')">🔗 ${c.onlineLink ? 'แก้ลิงก์' : 'แปะลิงก์'}</button>` : ''}
+            </div>`}
           </div>
           ${compact ? '' : `
           <div class="item-actions">
+            <button class="icon-btn" title="ส่งเข้าปฏิทิน (.ics)" onclick="exportSingleIcs('class','${c.id}')">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+            </button>
             <button class="icon-btn" title="แก้ไข" onclick="openClassModal('${c.id}')">
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
             </button>
@@ -1864,6 +2129,9 @@
           </div>
           ${compact ? '' : `
           <div class="item-actions">
+            <button class="icon-btn" title="ส่งเข้าปฏิทิน (.ics)" onclick="exportSingleIcs('task','${t.id}')">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+            </button>
             <button class="icon-btn" title="แก้ไข" onclick="openTaskModal('${t.id}')">
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
             </button>
@@ -1901,6 +2169,9 @@
           </div>
           ${compact ? '' : `
           <div class="item-actions">
+            <button class="icon-btn" title="ส่งเข้าปฏิทิน (.ics)" onclick="exportSingleIcs('exam','${ex.id}')">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+            </button>
             <button class="icon-btn" title="แก้ไข" onclick="openExamModal('${ex.id}')">
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
             </button>
@@ -2016,9 +2287,9 @@
           .sort((a, b) => a.start.localeCompare(b.start));
         if (!list.length) return '<td style="color:var(--muted);opacity:0.5;text-align:center;padding:28px 6px;font-size:0.82rem">ว่าง</td>';
         return `<td>${list.map(c => `
-          <div class="grid-chip" style="background:${c.color || '#4f46e5'}" onclick="openClassModal('${c.id}')">
-            <div class="grid-chip-time">${c.start} – ${c.end}</div>
-            <div class="grid-chip-title">${escapeHtml(c.name)}</div>
+          <div class="grid-chip" style="background:${getClassStatus(c) === 'cancelled' ? '#94a3b8' : (c.color || '#4f46e5')};opacity:${getClassStatus(c) === 'cancelled' ? '0.65' : '1'}" onclick="openClassModal('${c.id}')">
+            <div class="grid-chip-time">${c.start} – ${c.end}${getClassStatus(c) === 'online' ? ' · 💻 ออนไลน์' : getClassStatus(c) === 'cancelled' ? ' · 🚫 งด' : ''}</div>
+            <div class="grid-chip-title" style="${getClassStatus(c) === 'cancelled' ? 'text-decoration:line-through' : ''}">${escapeHtml(c.name)}</div>
             ${c.room ? `<div class="grid-chip-room">📍 ${escapeHtml(c.room)}</div>` : ''}
           </div>
         `).join('')}</td>`;
@@ -2345,6 +2616,7 @@
         document.getElementById('classEnd').value = c.end;
         document.getElementById('classRoom').value = c.room || '';
         document.getElementById('classTeacher').value = c.teacher || '';
+        document.getElementById('classOnlineLink').value = c.onlineLink || '';
         pickColor(c.color || COLORS[0]);
       } else {
         document.getElementById('classModalTitle').textContent = 'เพิ่มวิชาเรียน';
@@ -2357,6 +2629,7 @@
     function saveClass(e) {
       e.preventDefault();
       const id = document.getElementById('classId').value;
+      const prev = id ? state.classes.find(x => x.id === id) : null;
       const obj = {
         id: id || 'c_' + Date.now(),
         name: document.getElementById('className').value.trim(),
@@ -2366,6 +2639,8 @@
         end: document.getElementById('classEnd').value,
         room: document.getElementById('classRoom').value.trim(),
         teacher: document.getElementById('classTeacher').value.trim(),
+        onlineLink: document.getElementById('classOnlineLink').value.trim(),
+        status: prev ? getClassStatus(prev) : 'normal',
         color: document.getElementById('classColor').value
       };
       if (id) {
@@ -2614,6 +2889,433 @@
         inp.required = (kind === 'exam');
         inp.value = subjectName;
       }
+    }
+
+
+    // ==========================================
+    // FEATURE 1: TEMPORARY CLASS STATUS
+    // ==========================================
+    function setClassStatus(id, status) {
+      const c = state.classes.find(x => x.id === id);
+      if (!c) return;
+      c.status = status;
+      saveState();
+      renderAll();
+      const labels = { normal: 'เปลี่ยนกลับเป็นเรียนปกติแล้ว', online: 'มาร์กเป็นย้ายออนไลน์แล้ว 💻', cancelled: 'มาร์กเป็นงดคลาสแล้ว 🚫' };
+      showToast(labels[status] || 'อัปเดตสถานะแล้ว');
+    }
+
+    function promptClassOnlineLink(id) {
+      const c = state.classes.find(x => x.id === id);
+      if (!c) return;
+      const link = prompt('วางลิงก์เรียนออนไลน์ (MS Teams / Google Meet / Classroom):', c.onlineLink || '');
+      if (link === null) return;
+      c.onlineLink = link.trim();
+      saveState();
+      renderAll();
+      showToast(c.onlineLink ? 'บันทึกลิงก์เรียนออนไลน์แล้ว' : 'ลบลิงก์เรียนออนไลน์แล้ว');
+    }
+
+    function resetAllClassStatus() {
+      const changed = state.classes.some(c => getClassStatus(c) !== 'normal');
+      if (!changed) return showToast('ทุกวิชาอยู่ในสถานะปกติอยู่แล้ว');
+      state.classes.forEach(c => { c.status = 'normal'; });
+      saveState();
+      renderAll();
+      showToast('รีเซ็ตทุกวิชากลับเป็นสถานะปกติแล้ว 🔄');
+    }
+
+    // ==========================================
+    // FEATURE 2: CALENDAR (.ICS) & ALERT SOUND
+    // ==========================================
+    function openIcsModal() {
+      document.getElementById('icsModal').classList.add('open');
+    }
+
+    function playAlertSound() {
+      const style = document.getElementById('alertSoundStyle')?.value || 'chime';
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        const ctx = new AudioCtx();
+        const now = ctx.currentTime;
+        const playTone = (freq, start, dur, type = 'sine', gainVal = 0.22) => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = type;
+          osc.frequency.setValueAtTime(freq, now + start);
+          gain.gain.setValueAtTime(0.001, now + start);
+          gain.gain.exponentialRampToValueAtTime(gainVal, now + start + 0.02);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + start + dur);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now + start);
+          osc.stop(now + start + dur + 0.02);
+        };
+        if (style === 'chime') {
+          playTone(587.33, 0, 0.35, 'sine', 0.22);
+          playTone(880.00, 0.16, 0.45, 'sine', 0.24);
+        } else if (style === 'bell') {
+          playTone(783.99, 0, 0.25, 'triangle', 0.26);
+          playTone(1046.50, 0.15, 0.25, 'triangle', 0.26);
+          playTone(1318.51, 0.30, 0.50, 'triangle', 0.24);
+        } else {
+          playTone(920, 0, 0.14, 'square', 0.14);
+          playTone(920, 0.20, 0.14, 'square', 0.14);
+          playTone(1180, 0.40, 0.28, 'square', 0.16);
+        }
+        showToast('กำลังเล่นตัวอย่างเสียงแจ้งเตือน 🔔');
+      } catch (e) {
+        showToast('เบราว์เซอร์นี้ไม่รองรับการเล่นเสียง');
+      }
+    }
+
+    function icsEscape(str) {
+      return String(str || '')
+        .replace(/\\/g, '\\\\')
+        .replace(/\n/g, '\\n')
+        .replace(/,/g, '\\,')
+        .replace(/;/g, '\\;');
+    }
+
+    function formatIcsLocalDateTime(dateObj) {
+      const pad = (n) => String(n).padStart(2, '0');
+      return `${dateObj.getFullYear()}${pad(dateObj.getMonth() + 1)}${pad(dateObj.getDate())}T${pad(dateObj.getHours())}${pad(dateObj.getMinutes())}00`;
+    }
+
+    function nextDateForWeekday(targetDay) {
+      const d = new Date();
+      const diff = (targetDay - d.getDay() + 7) % 7;
+      d.setDate(d.getDate() + diff);
+      return d;
+    }
+
+    function buildClassVEvent(c, reminderMins, repeatWeeks) {
+      const baseDate = nextDateForWeekday(Number(c.day));
+      const [sh, sm] = (c.start || '09:00').split(':').map(Number);
+      const [eh, em] = (c.end || '10:00').split(':').map(Number);
+      const dtStart = new Date(baseDate.getFullYear(), baseDate.getMonth(), baseDate.getDate(), sh, sm);
+      const dtEnd = new Date(baseDate.getFullYear(), baseDate.getMonth(), baseDate.getDate(), eh, em);
+      const status = getClassStatus(c);
+      const prefix = status === 'online' ? '[ออนไลน์] ' : status === 'cancelled' ? '[งดคลาส] ' : '';
+      const descParts = [];
+      if (c.code) descParts.push('รหัสวิชา: ' + c.code);
+      if (c.teacher) descParts.push('กลุ่ม/ผู้สอน: ' + c.teacher);
+      if (c.onlineLink) descParts.push('ลิงก์เรียน: ' + c.onlineLink);
+
+      return [
+        'BEGIN:VEVENT',
+        `UID:studyplan-class-${c.id}@studyplan.local`,
+        `DTSTAMP:${formatIcsLocalDateTime(new Date())}`,
+        `DTSTART:${formatIcsLocalDateTime(dtStart)}`,
+        `DTEND:${formatIcsLocalDateTime(dtEnd)}`,
+        `RRULE:FREQ=WEEKLY;COUNT=${repeatWeeks}`,
+        `SUMMARY:${icsEscape(prefix + c.name)}`,
+        c.room ? `LOCATION:${icsEscape(c.room)}` : '',
+        descParts.length ? `DESCRIPTION:${icsEscape(descParts.join('\n'))}` : '',
+        'BEGIN:VALARM',
+        `TRIGGER:-PT${reminderMins}M`,
+        'ACTION:DISPLAY',
+        `DESCRIPTION:${icsEscape('ใกล้ถึงเวลาเรียน ' + c.name)}`,
+        'END:VALARM',
+        'END:VEVENT'
+      ].filter(Boolean).join('\r\n');
+    }
+
+    function buildTaskVEvent(t, reminderMins) {
+      const [y, m, d] = (t.date || new Date().toISOString().slice(0, 10)).split('-').map(Number);
+      const [hh, mm] = (t.time || '23:59').split(':').map(Number);
+      const dtEnd = new Date(y, m - 1, d, hh, mm);
+      const dtStart = new Date(dtEnd.getTime() - 30 * 60000);
+      const descParts = [];
+      if (t.subject) descParts.push('วิชา: ' + t.subject);
+      if (t.note) descParts.push('รายละเอียด: ' + t.note);
+
+      return [
+        'BEGIN:VEVENT',
+        `UID:studyplan-task-${t.id}@studyplan.local`,
+        `DTSTAMP:${formatIcsLocalDateTime(new Date())}`,
+        `DTSTART:${formatIcsLocalDateTime(dtStart)}`,
+        `DTEND:${formatIcsLocalDateTime(dtEnd)}`,
+        `SUMMARY:${icsEscape('[ส่งงาน] ' + t.title)}`,
+        descParts.length ? `DESCRIPTION:${icsEscape(descParts.join('\n'))}` : '',
+        'BEGIN:VALARM',
+        `TRIGGER:-PT${reminderMins}M`,
+        'ACTION:DISPLAY',
+        `DESCRIPTION:${icsEscape('อย่าลืมส่งงาน: ' + t.title)}`,
+        'END:VALARM',
+        'END:VEVENT'
+      ].filter(Boolean).join('\r\n');
+    }
+
+    function buildExamVEvent(ex, reminderMins) {
+      const [y, m, d] = (ex.date || new Date().toISOString().slice(0, 10)).split('-').map(Number);
+      const [sh, sm] = (ex.start || '09:00').split(':').map(Number);
+      const [eh, em] = (ex.end || '12:00').split(':').map(Number);
+      const dtStart = new Date(y, m - 1, d, sh, sm);
+      const dtEnd = new Date(y, m - 1, d, eh, em);
+      const typeLabel = EXAM_TYPE_LABELS[ex.type] || 'สอบ';
+      const descParts = [];
+      if (ex.code) descParts.push('รหัสวิชา: ' + ex.code);
+      if (ex.note) descParts.push('หมายเหตุ: ' + ex.note);
+
+      return [
+        'BEGIN:VEVENT',
+        `UID:studyplan-exam-${ex.id}@studyplan.local`,
+        `DTSTAMP:${formatIcsLocalDateTime(new Date())}`,
+        `DTSTART:${formatIcsLocalDateTime(dtStart)}`,
+        `DTEND:${formatIcsLocalDateTime(dtEnd)}`,
+        `SUMMARY:${icsEscape('[' + typeLabel + '] ' + ex.subject)}`,
+        ex.room ? `LOCATION:${icsEscape(ex.room)}` : '',
+        descParts.length ? `DESCRIPTION:${icsEscape(descParts.join('\n'))}` : '',
+        'BEGIN:VALARM',
+        `TRIGGER:-PT${reminderMins}M`,
+        'ACTION:DISPLAY',
+        `DESCRIPTION:${icsEscape('เตรียมตัวสอบ: ' + ex.subject)}`,
+        'END:VALARM',
+        'END:VEVENT'
+      ].filter(Boolean).join('\r\n');
+    }
+
+    function downloadIcsContent(events, filename) {
+      if (!events.length) return showToast('ไม่มีรายการสำหรับส่งออก');
+      const ics = [
+        'BEGIN:VCALENDAR',
+        'VERSION:2.0',
+        'PRODID:-//StudyPlan//TH',
+        'CALSCALE:GREGORIAN',
+        ...events,
+        'END:VCALENDAR'
+      ].join('\r\n');
+      const blob = new Blob([ics], { type: 'text/calendar;charset=utf-8' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = filename;
+      a.click();
+      URL.revokeObjectURL(a.href);
+      showToast(`สร้างไฟล์ปฏิทิน (${events.length} รายการ) แล้ว 📅`);
+    }
+
+    function exportAllIcs(scope) {
+      const reminderMins = Number(document.getElementById('icsReminderSelect')?.value || 30);
+      const repeatWeeks = Number(document.getElementById('icsWeeksSelect')?.value || 15);
+      const events = [];
+
+      if (scope === 'classes' || scope === 'all') {
+        state.classes.forEach(c => {
+          if (getClassStatus(c) !== 'cancelled') events.push(buildClassVEvent(c, reminderMins, repeatWeeks));
+        });
+      }
+      if (scope === 'tasks' || scope === 'all') {
+        state.tasks.filter(t => !t.done).forEach(t => events.push(buildTaskVEvent(t, reminderMins)));
+      }
+      if (scope === 'exams' || scope === 'all') {
+        state.exams.filter(ex => !ex.done).forEach(ex => events.push(buildExamVEvent(ex, reminderMins)));
+      }
+      downloadIcsContent(events, `studyplan-${scope}.ics`);
+    }
+
+    function exportSingleIcs(kind, id) {
+      const reminderMins = Number(document.getElementById('icsReminderSelect')?.value || 30);
+      const repeatWeeks = Number(document.getElementById('icsWeeksSelect')?.value || 15);
+      if (kind === 'class') {
+        const c = state.classes.find(x => x.id === id);
+        if (c) downloadIcsContent([buildClassVEvent(c, reminderMins, repeatWeeks)], `class-${c.code || c.id}.ics`);
+      } else if (kind === 'task') {
+        const t = state.tasks.find(x => x.id === id);
+        if (t) downloadIcsContent([buildTaskVEvent(t, reminderMins)], `task-${t.id}.ics`);
+      } else if (kind === 'exam') {
+        const ex = state.exams.find(x => x.id === id);
+        if (ex) downloadIcsContent([buildExamVEvent(ex, reminderMins)], `exam-${ex.code || ex.id}.ics`);
+      }
+    }
+
+    // ==========================================
+    // FEATURE 3: EXPORT SCHEDULE PNG
+    // ==========================================
+    function openPngModal() {
+      document.getElementById('pngWeekendCheck').checked = state.showWeekend;
+      document.getElementById('pngThemeSelect').value = state.pageTheme === 'dark' ? 'dark' : 'light';
+      document.getElementById('pngModal').classList.add('open');
+      setTimeout(renderScheduleCanvas, 30);
+    }
+
+    function drawRoundRect(ctx, x, y, w, h, r) {
+      ctx.beginPath();
+      ctx.moveTo(x + r, y);
+      ctx.arcTo(x + w, y, x + w, y + h, r);
+      ctx.arcTo(x + w, y + h, x, y + h, r);
+      ctx.arcTo(x, y + h, x, y, r);
+      ctx.arcTo(x, y, x + w, y, r);
+      ctx.closePath();
+    }
+
+    function wrapCanvasText(ctx, text, maxWidth, maxLines = 2) {
+      const str = String(text || '');
+      const lines = [];
+      let cur = '';
+      for (const ch of str) {
+        if (ctx.measureText(cur + ch).width > maxWidth && cur.length > 0) {
+          lines.push(cur);
+          cur = ch;
+          if (lines.length >= maxLines) break;
+        } else {
+          cur += ch;
+        }
+      }
+      if (cur && lines.length < maxLines) lines.push(cur);
+      else if (lines.length === maxLines && str.length > lines.join('').length) {
+        lines[maxLines - 1] = lines[maxLines - 1].slice(0, -1) + '…';
+      }
+      return lines;
+    }
+
+    function renderScheduleCanvas() {
+      const canvas = document.getElementById('schedulePngCanvas');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      const includeWeekend = document.getElementById('pngWeekendCheck')?.checked;
+      const days = includeWeekend ? DAY_ORDER_ALL : DAY_ORDER_WEEKDAY;
+      const theme = document.getElementById('pngThemeSelect')?.value || 'light';
+      const title = document.getElementById('pngTitleInput')?.value || 'ตารางเรียน StudyPlan';
+      const sub = document.getElementById('pngSubInput')?.value || '';
+
+      const maxPerDay = Math.max(3, ...days.map(d => state.classes.filter(c => Number(c.day) === d).length));
+      const W = 1400;
+      const headerH = 138;
+      const colHeadH = 54;
+      const cardH = 124;
+      const cardGap = 14;
+      const padX = 36;
+      const padBottom = 56;
+      const H = Math.max(660, headerH + colHeadH + 24 + maxPerDay * (cardH + cardGap) + padBottom);
+
+      canvas.width = W;
+      canvas.height = H;
+
+      const palettes = {
+        light: { bg1: '#f8fafc', bg2: '#eef2ff', cardBg: '#ffffff', border: '#e2e8f0', text: '#0f172a', muted: '#64748b', colHead: '#eef2ff', colText: '#4338ca' },
+        dark: { bg1: '#0b1120', bg2: '#131c31', cardBg: '#1b2640', border: '#26344d', text: '#f8fafc', muted: '#94a3b8', colHead: '#1e293b', colText: '#a5b4fc' },
+        lavender: { bg1: '#f5f3ff', bg2: '#e0e7ff', cardBg: '#ffffff', border: '#ddd6fe', text: '#1e1b4b', muted: '#6d28d9', colHead: '#ede9fe', colText: '#5b21b6' }
+      };
+      const pal = palettes[theme] || palettes.light;
+
+      // Background
+      const grad = ctx.createLinearGradient(0, 0, W, H);
+      grad.addColorStop(0, pal.bg1);
+      grad.addColorStop(1, pal.bg2);
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, W, H);
+
+      // Header text
+      ctx.fillStyle = pal.text;
+      ctx.font = '800 38px "Plus Jakarta Sans", "Noto Sans Thai", sans-serif';
+      ctx.fillText(title, padX, 66);
+
+      ctx.fillStyle = pal.muted;
+      ctx.font = '600 20px "Plus Jakarta Sans", "Noto Sans Thai", sans-serif';
+      ctx.fillText(sub || 'สร้างจาก StudyPlan', padX, 102);
+
+      const dateStamp = new Date().toLocaleDateString('th-TH', { day: 'numeric', month: 'short', year: 'numeric' });
+      ctx.textAlign = 'right';
+      ctx.font = '600 18px "Plus Jakarta Sans", "Noto Sans Thai", sans-serif';
+      ctx.fillText('อัปเดต ' + dateStamp, W - padX, 66);
+      ctx.textAlign = 'left';
+
+      // Columns
+      const colGap = 16;
+      const colW = (W - padX * 2 - colGap * (days.length - 1)) / days.length;
+
+      days.forEach((d, idx) => {
+        const x = padX + idx * (colW + colGap);
+        const y = headerH;
+
+        // Column header
+        drawRoundRect(ctx, x, y, colW, colHeadH, 14);
+        ctx.fillStyle = pal.colHead;
+        ctx.fill();
+        ctx.fillStyle = pal.colText;
+        ctx.font = '800 21px "Plus Jakarta Sans", "Noto Sans Thai", sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('วัน' + DAYS_TH[d], x + colW / 2, y + 34);
+        ctx.textAlign = 'left';
+
+        const list = state.classes
+          .filter(c => Number(c.day) === d)
+          .sort((a, b) => a.start.localeCompare(b.start));
+
+        if (!list.length) {
+          drawRoundRect(ctx, x, y + colHeadH + 14, colW, 84, 16);
+          ctx.fillStyle = pal.cardBg;
+          ctx.globalAlpha = 0.55;
+          ctx.fill();
+          ctx.globalAlpha = 1;
+          ctx.fillStyle = pal.muted;
+          ctx.font = '600 18px "Plus Jakarta Sans", "Noto Sans Thai", sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText('ไม่มีเรียน', x + colW / 2, y + colHeadH + 62);
+          ctx.textAlign = 'left';
+          return;
+        }
+
+        list.forEach((c, cIdx) => {
+          const cy = y + colHeadH + 14 + cIdx * (cardH + cardGap);
+          const status = getClassStatus(c);
+          const accent = status === 'cancelled' ? '#94a3b8' : (c.color || '#4f46e5');
+
+          drawRoundRect(ctx, x, cy, colW, cardH, 16);
+          ctx.fillStyle = pal.cardBg;
+          ctx.fill();
+          ctx.lineWidth = 1.5;
+          ctx.strokeStyle = pal.border;
+          ctx.stroke();
+
+          // Left accent bar
+          drawRoundRect(ctx, x + 8, cy + 12, 7, cardH - 24, 4);
+          ctx.fillStyle = accent;
+          ctx.fill();
+
+          const tx = x + 24;
+          const maxTw = colW - 34;
+
+          // Time + status tag
+          ctx.fillStyle = accent;
+          ctx.font = '800 16px "Plus Jakarta Sans", "Noto Sans Thai", sans-serif';
+          const stText = status === 'online' ? ' • ออนไลน์' : status === 'cancelled' ? ' • งดคลาส' : '';
+          ctx.fillText(`${c.start}–${c.end}${stText}`, tx, cy + 30);
+
+          // Course name (up to 2 lines)
+          ctx.fillStyle = status === 'cancelled' ? pal.muted : pal.text;
+          ctx.font = '700 18px "Plus Jakarta Sans", "Noto Sans Thai", sans-serif';
+          const lines = wrapCanvasText(ctx, c.name, maxTw, 2);
+          lines.forEach((ln, li) => {
+            ctx.fillText(ln, tx, cy + 56 + li * 22);
+          });
+
+          // Room & code
+          ctx.fillStyle = pal.muted;
+          ctx.font = '600 14px "Plus Jakarta Sans", "Noto Sans Thai", sans-serif';
+          const metaStr = [c.room ? '📍 ' + c.room : '', c.code || ''].filter(Boolean).join(' · ');
+          const metaLines = wrapCanvasText(ctx, metaStr, maxTw, 1);
+          if (metaLines[0]) ctx.fillText(metaLines[0], tx, cy + cardH - 14);
+        });
+      });
+
+      // Footer
+      ctx.fillStyle = pal.muted;
+      ctx.font = '600 15px "Plus Jakarta Sans", "Noto Sans Thai", sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('StudyPlan — ตารางเรียน ส่งงาน & ตารางสอบ', W / 2, H - 20);
+      ctx.textAlign = 'left';
+    }
+
+    function downloadSchedulePng() {
+      renderScheduleCanvas();
+      const canvas = document.getElementById('schedulePngCanvas');
+      const a = document.createElement('a');
+      a.href = canvas.toDataURL('image/png');
+      a.download = `studyplan-schedule-${new Date().toISOString().slice(0, 10)}.png`;
+      a.click();
+      showToast('บันทึกรูปตารางเรียน (.png) แล้ว 📸');
     }
 
     function copyToClipboard(text, msg) {
