@@ -1452,6 +1452,13 @@
             <button class="btn btn-sm btn-primary" onclick="openTaskModal()">+ เพิ่มงานใหม่</button>
           </div>
         </div>
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;background:var(--primary-soft);border:1px solid var(--border);border-radius:12px;padding:9px 12px;margin-bottom:12px">
+          <label style="display:flex;align-items:center;gap:8px;cursor:pointer;margin:0;font-size:0.82rem;font-weight:700;color:var(--primary)">
+            <input type="checkbox" id="autoSyncToggleTasks" checked onchange="setAutoSync(this.checked)" style="width:16px;height:16px;accent-color:#4f46e5" />
+            <span>⚡ ซิงก์วิดเจ็ตออโต้ทันทีเมื่อติ๊กงานเสร็จ</span>
+          </label>
+          <span style="font-size:0.74rem;color:var(--muted)">ติ๊กถูกปุ๊บ เลื่อนงานถัดไปขึ้นวิดเจ็ตทันที</span>
+        </div>
         <div class="pills-bar" id="taskFilterPills"></div>
         <div id="assignmentList"></div>
       </div>
@@ -1530,6 +1537,10 @@
               <input class="form-control" id="shortcutNameInput" value="StudyPlanSync" placeholder="ชื่อคำสั่งลัด" style="flex:1;min-width:140px;padding:8px 11px;font-size:0.84rem" oninput="saveShortcutName()" />
               <button class="btn btn-primary btn-sm" onclick="syncToShortcut()">⚡ ซิงก์เข้าวิดเจ็ต</button>
             </div>
+            <label style="display:flex;align-items:center;gap:8px;cursor:pointer;margin-top:10px;font-size:0.8rem;font-weight:600;color:var(--text-2)">
+              <input type="checkbox" id="autoSyncToggleWidget" checked onchange="setAutoSync(this.checked)" style="width:15px;height:15px;accent-color:#4f46e5" />
+              <span>เปิดซิงก์ออโต้ทันทีเมื่อติ๊กงานเสร็จ (หรือติ๊กสอบแล้ว)</span>
+            </label>
           </div>
 
           <p style="font-size:0.84rem;color:var(--muted);margin-top:0">
@@ -1860,6 +1871,7 @@
     const STORAGE_KEY = 'studyplan_data_v1';
     const THEME_KEY = 'studyplan_theme_v1';
     const SHORTCUT_KEY = 'studyplan_shortcut_name_v1';
+    const AUTOSYNC_KEY = 'studyplan_autosync_v1';
     const DAYS_TH = ['อาทิตย์', 'จันทร์', 'อังคาร', 'พุธ', 'พฤหัสบดี', 'ศุกร์', 'เสาร์'];
     const DAY_ORDER_WEEKDAY = [1, 2, 3, 4, 5];
     const DAY_ORDER_ALL = [1, 2, 3, 4, 5, 6, 0];
@@ -2716,7 +2728,13 @@
       t.done = !t.done;
       saveState();
       renderAll();
-      showToast(t.done ? 'ติ๊กส่งงานเรียบร้อย 🎉' : 'เปลี่ยนกลับเป็นยังไม่เสร็จ');
+      if (isAutoSyncEnabled()) {
+        showToast(t.done ? 'ติ๊กส่งงานเรียบร้อย ⚡ กำลังซิงก์วิดเจ็ต...' : 'เปลี่ยนกลับเป็นยังไม่เสร็จ ⚡ กำลังซิงก์วิดเจ็ต...');
+        clearTimeout(window._autoSyncTimer);
+        window._autoSyncTimer = setTimeout(() => syncToShortcut(true), 350);
+      } else {
+        showToast(t.done ? 'ติ๊กส่งงานเรียบร้อย 🎉' : 'เปลี่ยนกลับเป็นยังไม่เสร็จ');
+      }
     }
 
     function deleteTask(id) {
@@ -2790,7 +2808,13 @@
       ex.done = !ex.done;
       saveState();
       renderAll();
-      showToast(ex.done ? 'สอบเสร็จแล้ว 1 วิชา 🎉' : 'เปลี่ยนกลับเป็นยังไม่ได้สอบ');
+      if (isAutoSyncEnabled()) {
+        showToast(ex.done ? 'สอบเสร็จแล้ว 1 วิชา ⚡ กำลังซิงก์วิดเจ็ต...' : 'เปลี่ยนกลับเป็นยังไม่ได้สอบ ⚡ กำลังซิงก์วิดเจ็ต...');
+        clearTimeout(window._autoSyncTimer);
+        window._autoSyncTimer = setTimeout(() => syncToShortcut(true), 350);
+      } else {
+        showToast(ex.done ? 'สอบเสร็จแล้ว 1 วิชา 🎉' : 'เปลี่ยนกลับเป็นยังไม่ได้สอบ');
+      }
     }
 
     function deleteExam(id) {
@@ -3336,12 +3360,36 @@
       showToast(msg);
     }
 
+    function isAutoSyncEnabled() {
+      try {
+        const val = localStorage.getItem(AUTOSYNC_KEY);
+        return val === null ? true : val === 'true';
+      } catch (e) {
+        return true;
+      }
+    }
+
+    function setAutoSync(enabled) {
+      const flag = Boolean(enabled);
+      try { localStorage.setItem(AUTOSYNC_KEY, String(flag)); } catch (e) {}
+      const el1 = document.getElementById('autoSyncToggleTasks');
+      const el2 = document.getElementById('autoSyncToggleWidget');
+      if (el1) el1.checked = flag;
+      if (el2) el2.checked = flag;
+      showToast(flag ? 'เปิดซิงก์วิดเจ็ตออโต้เมื่อติ๊กงานแล้ว ⚡' : 'ปิดซิงก์วิดเจ็ตออโต้แล้ว');
+    }
+
     function loadShortcutName() {
       try {
         const saved = localStorage.getItem(SHORTCUT_KEY);
         const el = document.getElementById('shortcutNameInput');
         if (saved && el) el.value = saved;
       } catch (e) {}
+      const auto = isAutoSyncEnabled();
+      const el1 = document.getElementById('autoSyncToggleTasks');
+      const el2 = document.getElementById('autoSyncToggleWidget');
+      if (el1) el1.checked = auto;
+      if (el2) el2.checked = auto;
     }
 
     function saveShortcutName() {
@@ -3351,7 +3399,7 @@
       } catch (e) {}
     }
 
-    function syncToShortcut() {
+    function syncToShortcut(silent = false) {
       const el = document.getElementById('shortcutNameInput');
       const shortcutName = (el?.value || localStorage.getItem(SHORTCUT_KEY) || 'StudyPlanSync').trim() || 'StudyPlanSync';
       try { localStorage.setItem(SHORTCUT_KEY, shortcutName); } catch (e) {}
@@ -3363,7 +3411,7 @@
       });
 
       const url = `shortcuts://run-shortcut?name=${encodeURIComponent(shortcutName)}&input=text&text=${encodeURIComponent(payload)}`;
-      showToast(`กำลังซิงก์ผ่านคำสั่งลัด "${shortcutName}"...`);
+      if (!silent) showToast(`กำลังซิงก์ผ่านคำสั่งลัด "${shortcutName}"...`);
       window.location.href = url;
     }
 
