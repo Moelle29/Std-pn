@@ -3940,10 +3940,18 @@
       }
 
       setCloudUI('syncing', '🔄 กำลังส่งข้อมูลขึ้น Firebase...');
+      // Convert semesters object to array because Firebase forbids "/" in object keys (e.g. "2/2569")
+      const semestersList = Object.entries(state.semesters || {}).map(([name, val]) => ({
+        name: String(name),
+        classes: Array.isArray(val?.classes) ? val.classes : [],
+        tasks: Array.isArray(val?.tasks) ? val.tasks : [],
+        exams: Array.isArray(val?.exams) ? val.exams : []
+      }));
+
       const payload = {
         updatedAt: new Date().toISOString(),
         activeSemester: state.activeSemester,
-        semesters: state.semesters,
+        semestersList: semestersList,
         classes: state.classes,
         tasks: state.tasks,
         exams: state.exams
@@ -3955,13 +3963,20 @@
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify(payload)
         });
-        if (!res.ok) throw new Error('HTTP ' + res.status);
+        if (!res.ok) {
+          let detail = 'HTTP ' + res.status;
+          try {
+            const errJson = await res.json();
+            if (errJson && errJson.error) detail += ' (' + errJson.error + ')';
+          } catch (e) {}
+          throw new Error(detail);
+        }
         const { room } = getFirebaseConfig();
         setCloudUI('synced', `🟢 ซิงก์ขึ้น Firebase สำเร็จ (ห้อง: ${room})`);
         if (!silent) showToast('ซิงก์ข้อมูลขึ้นคลาวด์เรียบร้อย ☁️');
       } catch (err) {
-        setCloudUI('error', '🔴 ซิงก์ไม่สำเร็จ: ตรวจสอบ URL หรือสิทธิ์ Rules ใน Firebase');
-        if (!silent) showToast('ซิงก์ไม่สำเร็จ กรุณาตรวจสอบ Firebase URL และ Rules');
+        setCloudUI('error', `🔴 ซิงก์ไม่สำเร็จ: ${err.message || 'ตรวจสอบ URL หรือสิทธิ์ Rules'}`);
+        if (!silent) showToast('ซิงก์ไม่สำเร็จ: ' + (err.message || 'ตรวจสอบ Firebase URL และ Rules'));
       }
     }
 
@@ -3981,7 +3996,28 @@
           if (!silent) showToast('ห้องนี้ยังว่างอยู่บนคลาวด์ กด "บันทึก & ซิงก์ขึ้น Firebase" ได้เลย');
           return;
         }
-        if (data.semesters && typeof data.semesters === 'object' && Object.keys(data.semesters).length > 0) {
+        if (Array.isArray(data.semestersList) && data.semestersList.length > 0) {
+          const restored = {};
+          data.semestersList.forEach(item => {
+            if (item && item.name) {
+              restored[item.name] = {
+                classes: Array.isArray(item.classes) ? item.classes : [],
+                tasks: Array.isArray(item.tasks) ? item.tasks : [],
+                exams: Array.isArray(item.exams) ? item.exams : []
+              };
+            }
+          });
+          if (Object.keys(restored).length > 0) {
+            state.semesters = restored;
+            state.activeSemester = (data.activeSemester && restored[data.activeSemester])
+              ? data.activeSemester
+              : Object.keys(restored)[0];
+            const cur = state.semesters[state.activeSemester];
+            state.classes = cur.classes;
+            state.tasks = cur.tasks;
+            state.exams = cur.exams;
+          }
+        } else if (data.semesters && typeof data.semesters === 'object' && Object.keys(data.semesters).length > 0) {
           state.semesters = data.semesters;
           state.activeSemester = (data.activeSemester && data.semesters[data.activeSemester])
             ? data.activeSemester
@@ -4001,7 +4037,7 @@
         setCloudUI('synced', `🟢 ดึงข้อมูลจากคลาวด์แล้ว (ห้อง: ${room})`);
         if (!silent) showToast('อัปเดตข้อมูลจาก Firebase เรียบร้อย ⬇️');
       } catch (err) {
-        setCloudUI('error', '🔴 ดึงข้อมูลไม่สำเร็จ: ตรวจสอบ URL หรืออินเทอร์เน็ต');
+        setCloudUI('error', `🔴 ดึงข้อมูลไม่สำเร็จ: ${err.message || 'ตรวจสอบ URL หรืออินเทอร์เน็ต'}`);
         if (!silent) showToast('ดึงข้อมูลไม่สำเร็จ กรุณาตรวจสอบการเชื่อมต่อ');
       }
     }
