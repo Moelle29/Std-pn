@@ -7,7 +7,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="StudyPlan" />
   <meta name="theme-color" id="metaThemeColor" content="#4f46e5" />
-  <title>StudyPlan — ตารางเรียน ส่งงาน ตารางสอบ & วิดเจ็ต</title>
+  <title>StudyPlan Cloud — ตารางเรียน ส่งงาน ตารางสอบ & Firebase Sync</title>
   <script>
     (function () {
       try {
@@ -1220,6 +1220,201 @@
       .ics-btn-grid { grid-template-columns: 1fr 1fr; }
     }
 
+
+    /* v9: Semester Switcher, Tomorrow Preview, Attendance, Task Filter */
+    .sem-bar {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 4px 8px;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+    }
+    .sem-bar select {
+      border: none;
+      background: transparent;
+      color: var(--text);
+      font-family: inherit;
+      font-size: 0.84rem;
+      font-weight: 700;
+      padding: 4px 6px;
+      cursor: pointer;
+      outline: none;
+    }
+    .tomorrow-card {
+      background: linear-gradient(135deg, rgba(14, 165, 233, 0.08), rgba(99, 102, 241, 0.06));
+      border: 1px solid rgba(99, 102, 241, 0.24);
+      border-radius: var(--radius-xl);
+      padding: 18px 20px;
+      margin-bottom: 16px;
+    }
+    [data-theme="dark"] .tomorrow-card {
+      background: linear-gradient(135deg, rgba(14, 165, 233, 0.14), rgba(99, 102, 241, 0.14));
+      border-color: rgba(129, 140, 248, 0.35);
+    }
+    .tomorrow-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+    }
+    @media (min-width: 768px) {
+      .tomorrow-grid { grid-template-columns: 1fr 1fr; }
+    }
+    .tomorrow-pill {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 11px;
+      border-radius: 11px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      font-size: 0.82rem;
+      margin-bottom: 6px;
+    }
+    .tomorrow-pill:last-child { margin-bottom: 0; }
+    .attend-wrap {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      margin-left: auto;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 2px 7px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--text-2);
+    }
+    .attend-wrap.warn {
+      background: var(--warning-soft);
+      border-color: rgba(245, 158, 11, 0.4);
+      color: #b45309;
+    }
+    [data-theme="dark"] .attend-wrap.warn { color: #fbbf24; }
+    .attend-wrap.danger {
+      background: var(--danger-soft);
+      border-color: rgba(239, 68, 68, 0.4);
+      color: var(--danger);
+    }
+    .attend-btn {
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      border: none;
+      background: var(--surface);
+      color: var(--text);
+      font-weight: 800;
+      font-size: 0.78rem;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+      line-height: 1;
+    }
+    .attend-btn:hover { background: var(--primary-soft); color: var(--primary); }
+    .task-search-bar {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+    .task-search-bar .form-control {
+      padding: 8px 12px;
+      font-size: 0.84rem;
+    }
+
+
+    /* Cloud Sync & Scriptable Generator Styles */
+    .cloud-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      height: 36px;
+      padding: 0 11px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--muted);
+      font-family: inherit;
+      font-size: 0.76rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: 0.18s;
+      white-space: nowrap;
+    }
+    .cloud-pill:hover { border-color: var(--primary); color: var(--primary); }
+    .cloud-pill.synced {
+      background: var(--success-soft);
+      border-color: rgba(16, 185, 129, 0.35);
+      color: #047857;
+    }
+    [data-theme="dark"] .cloud-pill.synced { color: #34d399; }
+    .cloud-pill.syncing {
+      background: var(--primary-soft);
+      border-color: rgba(99, 102, 241, 0.4);
+      color: var(--primary);
+    }
+    .cloud-pill.error {
+      background: var(--danger-soft);
+      border-color: rgba(239, 68, 68, 0.4);
+      color: var(--danger);
+    }
+    .cloud-status-box {
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      font-size: 0.79rem;
+      color: var(--text-2);
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .scriptable-code-box {
+      width: 100%;
+      min-height: 180px;
+      max-height: 280px;
+      padding: 12px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.74rem;
+      line-height: 1.45;
+      background: #0f172a;
+      color: #e2e8f0;
+      resize: vertical;
+    }
+    .lock-preview-rect {
+      width: 100%;
+      max-width: 240px;
+      padding: 12px 14px;
+      border-radius: 16px;
+      background: rgba(15, 23, 42, 0.72);
+      backdrop-filter: blur(14px);
+      color: #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      box-shadow: 0 12px 28px rgba(15, 23, 42, 0.25);
+    }
+    .lock-preview-inline {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 14px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.72);
+      backdrop-filter: blur(14px);
+      color: #ffffff;
+      font-size: 0.82rem;
+      font-weight: 700;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+    }
+
     /* Toast */
     .toast {
       position: fixed;
@@ -1268,7 +1463,7 @@
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="3"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/><path d="M9 16l2 2 4-4"/></svg>
         </div>
         <span>StudyPlan</span>
-        <span class="brand-tag">Widget</span>
+        <span class="brand-tag">Cloud</span>
       </div>
 
       <nav class="desktop-nav" aria-label="เมนูหลัก">
@@ -1290,11 +1485,12 @@
         </button>
         <button data-tab="widget">
           <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="5" y="2" width="14" height="20" rx="3"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg>
-          วิดเจ็ต
+          คลาวด์ & วิดเจ็ต
         </button>
       </nav>
 
       <div class="top-actions">
+        <button class="cloud-pill" id="cloudStatusPill" onclick="switchTab('widget')" title="สถานะการซิงก์ Firebase">☁️ ออฟไลน์</button>
         <button class="theme-toggle-btn" id="themeToggleBtn" onclick="togglePageTheme()" title="สลับโทนสว่าง / โทนมืด" aria-label="สลับโทนสว่างหรือโทนมืด"></button>
         <button class="pip-quick-btn" onclick="openPiPWidget()">
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><rect x="3" y="4" width="18" height="16" rx="2"/><rect x="12" y="11" width="7" height="6" rx="1" fill="currentColor" fill-opacity="0.25"/></svg>
@@ -1306,6 +1502,12 @@
 
   <!-- MAIN CONTENT -->
   <main class="container" id="appMain">
+    <div class="sem-bar" id="semesterBar">
+      <span style="font-size:0.78rem;font-weight:700;color:var(--muted);padding-left:4px">📆 เทอม:</span>
+      <select id="semesterSelect" onchange="switchSemester(this.value)"></select>
+      <button class="btn btn-sm btn-soft" style="padding:4px 10px;font-size:0.74rem" onclick="addNewSemester()">+ เทอมใหม่</button>
+      <button class="btn btn-sm btn-outline" style="padding:4px 10px;font-size:0.74rem" onclick="renameCurrentSemester()">เปลี่ยนชื่อ</button>
+    </div>
     <!-- TAB 1: DASHBOARD -->
     <section class="view active" id="view-dashboard">
       <div class="hero">
@@ -1319,7 +1521,7 @@
               <button class="btn-hero-glass" onclick="openTaskModal()">+ เพิ่มส่งงาน</button>
               <button class="btn-hero-glass" onclick="openExamModal()">+ เพิ่มตารางสอบ</button>
               <button class="btn-hero-glass" onclick="openIcsModal()">📅 ปฏิทิน & แจ้งเตือน</button>
-              <button class="btn-hero-glass" onclick="syncToShortcut()">⚡ ซิงก์วิดเจ็ต</button>
+              <button class="btn-hero-glass" onclick="syncToFirebase(false)">☁️ ซิงก์คลาวด์</button>
             </div>
           </div>
           <div class="hero-right">
@@ -1373,6 +1575,23 @@
           <div class="stat-val" id="statProgress" style="color:var(--success)">0%</div>
           <div class="progress-track"><div class="progress-fill" id="statProgressBar" style="width:0%"></div></div>
           <div class="stat-sub" id="statProgressSub">0/0 งาน</div>
+        </div>
+      </div>
+
+      <div class="tomorrow-card" id="tomorrowPreviewCard">
+        <div class="card-header" style="margin-bottom:10px">
+          <h2 class="card-title" style="font-size:0.98rem"><span class="title-dot" style="background:#0ea5e9"></span>เตรียมตัวสำหรับพรุ่งนี้ (<span id="tomorrowDayName">-</span>)</h2>
+          <span class="badge badge-info" id="tomorrowSummaryBadge">กำลังโหลด...</span>
+        </div>
+        <div class="tomorrow-grid">
+          <div>
+            <div style="font-size:0.76rem;font-weight:700;color:var(--muted);margin-bottom:6px">📚 คาบเรียนพรุ่งนี้</div>
+            <div id="tomorrowClassesList"></div>
+          </div>
+          <div>
+            <div style="font-size:0.76rem;font-weight:700;color:var(--muted);margin-bottom:6px">📝 งาน / 🎓 สอบวันพรุ่งนี้</div>
+            <div id="tomorrowDueList"></div>
+          </div>
         </div>
       </div>
 
@@ -1455,9 +1674,15 @@
         <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;background:var(--primary-soft);border:1px solid var(--border);border-radius:12px;padding:9px 12px;margin-bottom:12px">
           <label style="display:flex;align-items:center;gap:8px;cursor:pointer;margin:0;font-size:0.82rem;font-weight:700;color:var(--primary)">
             <input type="checkbox" id="autoSyncToggleTasks" checked onchange="setAutoSync(this.checked)" style="width:16px;height:16px;accent-color:#4f46e5" />
-            <span>⚡ ซิงก์วิดเจ็ตออโต้ทันทีเมื่อติ๊กงานเสร็จ</span>
+            <span>☁️ ซิงก์คลาวด์อัตโนมัติ (Firebase Auto-Sync)</span>
           </label>
-          <span style="font-size:0.74rem;color:var(--muted)">ติ๊กถูกปุ๊บ เลื่อนงานถัดไปขึ้นวิดเจ็ตทันที</span>
+          <span style="font-size:0.74rem;color:var(--muted)">แก้หรือติ๊กถูกปุ๊บ อัปเดตขึ้น Firebase ทันที</span>
+        </div>
+        <div class="task-search-bar">
+          <input type="search" class="form-control" id="taskSearchInput" placeholder="🔍 ค้นหาชื่องาน หรือรายละเอียด..." style="flex:1;min-width:170px" oninput="setTaskSearch(this.value)" />
+          <select class="form-control" id="taskSubjectFilter" style="width:auto;min-width:150px" onchange="setTaskSubjectFilter(this.value)">
+            <option value="">ทุกวิชา</option>
+          </select>
         </div>
         <div class="pills-bar" id="taskFilterPills"></div>
         <div id="assignmentList"></div>
@@ -1479,88 +1704,130 @@
       </div>
     </section>
 
-    <!-- TAB 5: WIDGET STUDIO & BACKUP -->
+    <!-- TAB 5: CLOUD SYNC & WIDGET STUDIO -->
     <section class="view" id="view-widget">
       <div class="two-col">
-        <div class="card">
-          <div class="card-header">
-            <h2 class="card-title"><span class="title-dot" style="background:#7c3aed"></span>Widget Studio</h2>
-            <span class="badge badge-info">Interactive</span>
-          </div>
-
-          <div class="form-row" style="margin-bottom:14px">
-            <div class="form-group" style="margin-bottom:0">
-              <label>ขนาดวิดเจ็ต</label>
-              <select class="form-control" id="widgetSizeSelect" onchange="renderWidgetPreview()">
-                <option value="sm">เล็ก (2×2 สรุปย่อ)</option>
-                <option value="md" selected>กลาง (4×2 คาบเรียน + งาน/สอบ)</option>
-                <option value="lg">ใหญ่ (4×4 ติ๊กงานเสร็จได้จริง)</option>
-              </select>
+        <!-- LEFT COLUMN: FIREBASE CLOUD SYNC + SCRIPTABLE CODE -->
+        <div>
+          <div class="card">
+            <div class="card-header">
+              <h2 class="card-title"><span class="title-dot" style="background:#10b981"></span>Firebase Cloud Sync</h2>
+              <span class="badge badge-success">ไม่ต้องใช้ Shortcuts</span>
             </div>
-            <div class="form-group" style="margin-bottom:0">
-              <label>ธีมวิดเจ็ต</label>
-              <select class="form-control" id="widgetThemeSelect" onchange="renderWidgetPreview()">
-                <option value="light">ขาวกระจกใส (Light Glass)</option>
-                <option value="dark">ดาร์กโหมด (Dark Pro)</option>
-                <option value="lavender">พาสเทลลาเวนเดอร์</option>
-                <option value="sunset">ไล่สีสดใส (Sunset)</option>
-              </select>
+
+            <p style="font-size:0.83rem;color:var(--muted);margin-top:0">
+              เชื่อมต่อ <strong>Firebase Realtime Database</strong> เพื่อซิงก์ข้อมูลข้ามเครื่องอัตโนมัติ แยกข้อมูลส่วนตัวแต่ละคนด้วย <strong>Room ID</strong> (เช่น <code>me_88</code>, <code>fan_99</code>)
+            </p>
+
+            <div class="cloud-status-box" id="cloudStatusBox">
+              <span id="cloudStatusText">⚪ ยังไม่ได้ตั้งค่า Firebase (เก็บข้อมูลในเครื่อง)</span>
+              <span id="cloudLastSync" style="font-size:0.73rem;color:var(--muted)">-</span>
+            </div>
+
+            <div class="form-group">
+              <label>Firebase Realtime Database URL</label>
+              <input type="url" class="form-control" id="firebaseUrlInput" placeholder="https://your-project-default-rtdb.asia-southeast1.firebasedatabase.app" oninput="updateScriptableCodePreview()" />
+            </div>
+
+            <div class="form-row">
+              <div class="form-group">
+                <label>รหัสห้องส่วนตัว (Room ID)</label>
+                <input class="form-control" id="roomIdInput" placeholder="เช่น me_88 หรือ fan_99" oninput="updateScriptableCodePreview()" />
+              </div>
+              <div class="form-group" style="display:flex;align-items:flex-end">
+                <label style="display:flex;align-items:center;gap:8px;cursor:pointer;margin:0;padding:10px 12px;border:1px solid var(--border);border-radius:12px;width:100%;background:var(--surface-soft);font-size:0.8rem">
+                  <input type="checkbox" id="autoSyncToggleWidget" checked onchange="setAutoSync(this.checked)" style="width:16px;height:16px;accent-color:#4f46e5" />
+                  <span>เปิด Auto-Sync</span>
+                </label>
+              </div>
+            </div>
+
+            <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:4px">
+              <button class="btn btn-primary btn-sm" onclick="saveAndPushFirebase()">☁️ บันทึก & ซิงก์ขึ้น Firebase</button>
+              <button class="btn btn-outline btn-sm" onclick="pullFromFirebase(false)">⬇️ ดึงข้อมูลจากคลาวด์</button>
+              <button class="btn btn-soft btn-sm" onclick="runDemoSync()">🧪 ทดสอบจำลองซิงก์ (Demo)</button>
             </div>
           </div>
 
-          <div class="studio-wallpaper">
-            <div id="widgetPreviewMount" style="width:100%;display:flex;justify-content:center"></div>
+          <div class="card">
+            <div class="card-header">
+              <h2 class="card-title"><span class="title-dot" style="background:#4f46e5"></span>โค้ดวิดเจ็ต Scriptable (Cloud v4.0)</h2>
+              <button class="btn btn-sm btn-primary" onclick="copyScriptableCode()">📋 คัดลอกโค้ด</button>
+            </div>
+            <p style="font-size:0.8rem;color:var(--muted);margin-top:0">
+              โค้ดด้านล่างใส่ <strong>Firebase URL</strong> และ <strong>Room ID</strong> ของคุณให้อัตโนมัติ นำไปวางในแอป Scriptable ตั้งชื่อว่า <code>StudyPlan</code> ได้เลย รองรับทั้งหน้าจอล็อก (Inline / Rectangular / Circular) และหน้าจอโฮม 3 ขนาด
+            </p>
+            <textarea class="scriptable-code-box" id="scriptableCodeBox" readonly></textarea>
           </div>
-
-          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px">
-            <button class="btn btn-primary" onclick="openPiPWidget()">เปิดวิดเจ็ตลอย (PiP)</button>
-            <button class="btn btn-soft" onclick="copyWidgetUrl()">คัดลอกลิงก์วิดเจ็ตเดี่ยว</button>
-          </div>
-
-          <div class="segmented" style="margin-bottom:10px">
-            <button id="guideBtnIOS" class="active" onclick="setGuideOS('ios')">iPhone / iPad (iOS)</button>
-            <button id="guideBtnAndroid" onclick="setGuideOS('android')">Android</button>
-          </div>
-          <div class="guide-box" id="homeScreenGuide"></div>
         </div>
 
-        <div class="card">
-          <div class="card-header">
-            <h2 class="card-title"><span class="title-dot" style="background:#10b981"></span>สำรอง & ย้ายข้อมูลข้ามเครื่อง</h2>
-          </div>
-          <div style="background:var(--primary-soft);border:1px solid var(--border);border-radius:16px;padding:14px;margin-bottom:14px">
-            <div style="font-weight:800;font-size:0.9rem;color:var(--primary);margin-bottom:4px">⚡ ซิงก์เข้าวิดเจ็ต 1 แตะ (Apple Shortcuts)</div>
-            <div style="font-size:0.8rem;color:var(--text-2);margin-bottom:10px">
-              ส่งข้อมูลตารางเรียน งาน และข้อสอบไปบันทึกทับไฟล์ <code>studyplan-sync.json</code> ใน Scriptable อัตโนมัติ ไม่ต้องเลือกโฟลเดอร์เอง
+        <!-- RIGHT COLUMN: WIDGET STUDIO + BACKUP -->
+        <div>
+          <div class="card">
+            <div class="card-header">
+              <h2 class="card-title"><span class="title-dot" style="background:#7c3aed"></span>Widget Studio</h2>
+              <span class="badge badge-info">Home & Lock Screen</span>
             </div>
-            <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
-              <input class="form-control" id="shortcutNameInput" value="StudyPlanSync" placeholder="ชื่อคำสั่งลัด" style="flex:1;min-width:140px;padding:8px 11px;font-size:0.84rem" oninput="saveShortcutName()" />
-              <button class="btn btn-primary btn-sm" onclick="syncToShortcut()">⚡ ซิงก์เข้าวิดเจ็ต</button>
+
+            <div class="form-row" style="margin-bottom:14px">
+              <div class="form-group" style="margin-bottom:0">
+                <label>ขนาด / ตำแหน่งวิดเจ็ต</label>
+                <select class="form-control" id="widgetSizeSelect" onchange="renderWidgetPreview()">
+                  <option value="sm">หน้าจอโฮม: เล็ก (2×2)</option>
+                  <option value="md" selected>หน้าจอโฮม: กลาง (4×2)</option>
+                  <option value="lg">หน้าจอโฮม: ใหญ่ (4×4)</option>
+                  <option value="lock_rect">หน้าจอล็อก: กล่องสี่เหลี่ยม</option>
+                  <option value="lock_inline">หน้าจอล็อก: แถบเหนือนาฬิกา</option>
+                </select>
+              </div>
+              <div class="form-group" style="margin-bottom:0">
+                <label>ธีมวิดเจ็ต (หน้าจอโฮม)</label>
+                <select class="form-control" id="widgetThemeSelect" onchange="renderWidgetPreview()">
+                  <option value="light">ขาวกระจกใส (Light Glass)</option>
+                  <option value="dark">ดาร์กโหมด (Dark Pro)</option>
+                  <option value="lavender">พาสเทลลาเวนเดอร์</option>
+                  <option value="sunset">ไล่สีสดใส (Sunset)</option>
+                </select>
+              </div>
             </div>
-            <label style="display:flex;align-items:center;gap:8px;cursor:pointer;margin-top:10px;font-size:0.8rem;font-weight:600;color:var(--text-2)">
-              <input type="checkbox" id="autoSyncToggleWidget" checked onchange="setAutoSync(this.checked)" style="width:15px;height:15px;accent-color:#4f46e5" />
-              <span>เปิดซิงก์ออโต้ทันทีเมื่อติ๊กงานเสร็จ (หรือติ๊กสอบแล้ว)</span>
-            </label>
+
+            <div class="studio-wallpaper">
+              <div id="widgetPreviewMount" style="width:100%;display:flex;justify-content:center"></div>
+            </div>
+
+            <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px">
+              <button class="btn btn-primary btn-sm" onclick="openPiPWidget()">เปิดวิดเจ็ตลอย (PiP)</button>
+              <button class="btn btn-soft btn-sm" onclick="copyWidgetUrl()">คัดลอกลิงก์วิดเจ็ตเดี่ยว</button>
+            </div>
+
+            <div class="segmented" style="margin-bottom:10px">
+              <button id="guideBtnIOS" class="active" onclick="setGuideOS('ios')">iPhone / iPad (iOS)</button>
+              <button id="guideBtnAndroid" onclick="setGuideOS('android')">Android</button>
+            </div>
+            <div class="guide-box" id="homeScreenGuide"></div>
           </div>
 
-          <p style="font-size:0.84rem;color:var(--muted);margin-top:0">
-            ข้อมูลตารางเรียน งาน และตารางสอบ จะถูกบันทึกอัตโนมัติในเครื่องของคุณ (<code>localStorage</code>) สามารถคัดลอกข้อความหรือโหลดไฟล์ <code>.json</code> เพื่อย้ายไปอีกเครื่องได้ทันที
-          </p>
-
-          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px">
-            <button class="btn btn-primary btn-sm" onclick="copyBackupText()">คัดลอกข้อความสำรอง</button>
-            <button class="btn btn-outline btn-sm" onclick="downloadBackupJson()">โหลดไฟล์ .json</button>
-            <label class="btn btn-outline btn-sm" style="margin:0;cursor:pointer">
-              นำเข้าไฟล์ .json
-              <input type="file" accept=".json" onchange="importBackupJson(event)" style="display:none" />
-            </label>
+          <div class="card">
+            <div class="card-header">
+              <h2 class="card-title"><span class="title-dot" style="background:#f59e0b"></span>สำรอง & กู้คืนข้อมูล (JSON)</h2>
+            </div>
+            <p style="font-size:0.82rem;color:var(--muted);margin-top:0">
+              เก็บสำเนาสำรองไว้ในเครื่อง หรือนำข้อความ JSON เก่ามาวางเพื่อกู้คืนข้อมูลได้ทันที (เมื่อกู้คืนแล้วระบบจะซิงก์ขึ้น Firebase ให้อัตโนมัติ)
+            </p>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px">
+              <button class="btn btn-primary btn-sm" onclick="copyBackupText()">คัดลอกข้อความสำรอง</button>
+              <button class="btn btn-outline btn-sm" onclick="downloadBackupJson()">โหลดไฟล์ .json</button>
+              <label class="btn btn-outline btn-sm" style="margin:0;cursor:pointer">
+                นำเข้าไฟล์ .json
+                <input type="file" accept=".json" onchange="importBackupJson(event)" style="display:none" />
+              </label>
+            </div>
+            <div class="form-group">
+              <label>วางข้อความสำรองเพื่อกู้คืนข้อมูล</label>
+              <textarea class="backup-box" id="backupTextarea" placeholder='วางข้อความ JSON ที่คัดลอกมาที่นี่ แล้วกด "กู้คืนข้อมูล"'></textarea>
+            </div>
+            <button class="btn btn-soft" style="width:100%" onclick="restoreBackupText()">กู้คืนข้อมูลจากข้อความด้านบน</button>
           </div>
-
-          <div class="form-group">
-            <label>วางข้อความสำรองเพื่อกู้คืนข้อมูล</label>
-            <textarea class="backup-box" id="backupTextarea" placeholder='วางข้อความที่คัดลอกมาจากอีกเครื่องที่นี่ แล้วกดปุ่ม "กู้คืนข้อมูล"'></textarea>
-          </div>
-          <button class="btn btn-soft" style="width:100%" onclick="restoreBackupText()">กู้คืนข้อมูลจากข้อความด้านบน</button>
         </div>
       </div>
     </section>
@@ -1587,7 +1854,7 @@
       </button>
       <button data-tab="widget">
         <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="5" y="2" width="14" height="20" rx="3"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg>
-        วิดเจ็ต
+        คลาวด์
       </button>
     </nav>
   </div>
@@ -1643,9 +1910,15 @@
             <input class="form-control" id="classTeacher" placeholder="เช่น กลุ่ม 1" />
           </div>
         </div>
-        <div class="form-group">
-          <label>ลิงก์เรียนออนไลน์ (ถ้ามี)</label>
-          <input type="url" class="form-control" id="classOnlineLink" placeholder="เช่น https://teams.microsoft.com/..." />
+        <div class="form-row">
+          <div class="form-group">
+            <label>ลิงก์เรียนออนไลน์ (ถ้ามี)</label>
+            <input type="url" class="form-control" id="classOnlineLink" placeholder="https://teams..." />
+          </div>
+          <div class="form-group">
+            <label>โควตาขาดเรียนได้ (ครั้ง)</label>
+            <input type="number" min="1" max="20" class="form-control" id="classMaxAbsences" value="3" />
+          </div>
         </div>
         <div class="form-group">
           <label>สีประจำวิชา</label>
@@ -1870,8 +2143,11 @@
   <script>
     const STORAGE_KEY = 'studyplan_data_v1';
     const THEME_KEY = 'studyplan_theme_v1';
-    const SHORTCUT_KEY = 'studyplan_shortcut_name_v1';
+    const FIREBASE_URL_KEY = 'studyplan_firebase_url_v1';
+    const ROOM_ID_KEY = 'studyplan_room_id_v1';
     const AUTOSYNC_KEY = 'studyplan_autosync_v1';
+    const SEMESTERS_KEY = 'studyplan_semesters_v1';
+    const ACTIVE_SEM_KEY = 'studyplan_active_sem_v1';
     const DAYS_TH = ['อาทิตย์', 'จันทร์', 'อังคาร', 'พุธ', 'พฤหัสบดี', 'ศุกร์', 'เสาร์'];
     const DAY_ORDER_WEEKDAY = [1, 2, 3, 4, 5];
     const DAY_ORDER_ALL = [1, 2, 3, 4, 5, 6, 0];
@@ -1886,6 +2162,10 @@
       scheduleView: 'list',
       showWeekend: false,
       taskFilter: 'all',
+      taskSearch: '',
+      taskSubjectFilter: '',
+      semesters: {},
+      activeSemester: '2/2569',
       examFilter: 'all',
       guideOS: 'ios',
       pageTheme: 'light'
@@ -1944,6 +2224,25 @@
         const savedTheme = localStorage.getItem(THEME_KEY);
         if (savedTheme === 'dark' || savedTheme === 'light') state.pageTheme = savedTheme;
       } catch (e) {}
+
+      try {
+        const semRaw = localStorage.getItem(SEMESTERS_KEY);
+        const activeSem = localStorage.getItem(ACTIVE_SEM_KEY);
+        if (semRaw) {
+          const parsedSems = JSON.parse(semRaw);
+          if (parsedSems && typeof parsedSems === 'object' && Object.keys(parsedSems).length > 0) {
+            state.semesters = parsedSems;
+            state.activeSemester = (activeSem && parsedSems[activeSem]) ? activeSem : Object.keys(parsedSems)[0];
+            const cur = state.semesters[state.activeSemester];
+            state.classes = Array.isArray(cur.classes) ? cur.classes : [];
+            state.tasks = Array.isArray(cur.tasks) ? cur.tasks : [];
+            state.exams = Array.isArray(cur.exams) ? cur.exams : [];
+            return;
+          }
+        }
+      } catch (e) {}
+
+      // Migrate from legacy single-semester storage
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
         if (raw) {
@@ -1951,22 +2250,83 @@
           state.classes = Array.isArray(parsed.classes) ? parsed.classes : [];
           state.tasks = Array.isArray(parsed.tasks) ? parsed.tasks : [];
           state.exams = Array.isArray(parsed.exams) ? parsed.exams : [];
+          state.activeSemester = '2/2569';
+          state.semesters = { [state.activeSemester]: { classes: state.classes, tasks: state.tasks, exams: state.exams } };
+          saveState();
           return;
         }
       } catch (e) {}
+
       const def = getDefaultData();
       state.classes = def.classes;
       state.tasks = def.tasks;
       state.exams = def.exams;
+      state.activeSemester = '2/2569';
+      state.semesters = { [state.activeSemester]: { classes: state.classes, tasks: state.tasks, exams: state.exams } };
       saveState();
     }
 
     function saveState() {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify({
-        classes: state.classes,
-        tasks: state.tasks,
-        exams: state.exams
-      }));
+      const payload = { classes: state.classes, tasks: state.tasks, exams: state.exams };
+      state.semesters[state.activeSemester] = payload;
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
+        localStorage.setItem(SEMESTERS_KEY, JSON.stringify(state.semesters));
+        localStorage.setItem(ACTIVE_SEM_KEY, state.activeSemester);
+      } catch (e) {}
+    }
+
+    function renderSemesterBar() {
+      const sel = document.getElementById('semesterSelect');
+      if (!sel) return;
+      const keys = Object.keys(state.semesters);
+      if (!keys.length) keys.push(state.activeSemester);
+      sel.innerHTML = keys.map(k => `<option value="${escapeHtml(k)}" ${k === state.activeSemester ? 'selected' : ''}>${escapeHtml(k)}</option>`).join('');
+    }
+
+    function switchSemester(semName) {
+      if (!state.semesters[semName]) return;
+      state.activeSemester = semName;
+      const cur = state.semesters[semName];
+      state.classes = Array.isArray(cur.classes) ? cur.classes : [];
+      state.tasks = Array.isArray(cur.tasks) ? cur.tasks : [];
+      state.exams = Array.isArray(cur.exams) ? cur.exams : [];
+      saveState();
+      renderAll();
+      showToast(`สลับไปเทอม ${semName} แล้ว 📆`);
+      triggerAutoSyncIfEnabled();
+    }
+
+    function addNewSemester() {
+      const name = prompt('ตั้งชื่อเทอมใหม่ (เช่น 1/2570 หรือ Summer/2569):', '1/2570');
+      if (!name || !name.trim()) return;
+      const clean = name.trim();
+      if (state.semesters[clean]) {
+        switchSemester(clean);
+        return;
+      }
+      state.semesters[clean] = { classes: [], tasks: [], exams: [] };
+      switchSemester(clean);
+    }
+
+    function renameCurrentSemester() {
+      const oldName = state.activeSemester;
+      const newName = prompt('เปลี่ยนชื่อเทอมปัจจุบัน:', oldName);
+      if (!newName || !newName.trim() || newName.trim() === oldName) return;
+      const clean = newName.trim();
+      if (state.semesters[clean]) return showToast('มีชื่อเทอมนี้อยู่แล้ว');
+      state.semesters[clean] = state.semesters[oldName];
+      delete state.semesters[oldName];
+      state.activeSemester = clean;
+      saveState();
+      renderSemesterBar();
+      showToast(`เปลี่ยนชื่อเทอมเป็น ${clean} แล้ว`);
+    }
+
+    function triggerAutoSyncIfEnabled() {
+      if (!isAutoSyncEnabled()) return;
+      clearTimeout(window._autoSyncTimer);
+      window._autoSyncTimer = setTimeout(() => syncToFirebase(true), 400);
     }
 
     function showToast(msg) {
@@ -2104,6 +2464,11 @@
               <button type="button" class="status-chip ${status === 'online' ? 'active-online' : ''}" onclick="setClassStatus('${c.id}','online')">💻 ย้ายออนไลน์</button>
               <button type="button" class="status-chip ${status === 'cancelled' ? 'active-cancelled' : ''}" onclick="setClassStatus('${c.id}','cancelled')">🚫 งดคลาส</button>
               ${status === 'online' ? `<button type="button" class="status-chip" onclick="promptClassOnlineLink('${c.id}')">🔗 ${c.onlineLink ? 'แก้ลิงก์' : 'แปะลิงก์'}</button>` : ''}
+              <span class="attend-wrap ${(c.absences || 0) >= (c.maxAbsences || 3) ? 'danger' : (c.absences || 0) >= Math.max(1, (c.maxAbsences || 3) - 1) ? 'warn' : ''}" title="จำนวนครั้งที่ขาดเรียน / โควตา">
+                <span>ขาด ${c.absences || 0}/${c.maxAbsences || 3}</span>
+                <button type="button" class="attend-btn" onclick="adjustAbsence('${c.id}', -1)" aria-label="ลดจำนวนขาด">−</button>
+                <button type="button" class="attend-btn" onclick="adjustAbsence('${c.id}', 1)" aria-label="เพิ่มจำนวนขาด">+</button>
+              </span>
             </div>`}
           </div>
           ${compact ? '' : `
@@ -2196,6 +2561,7 @@
     }
 
     function renderAll() {
+      renderSemesterBar();
       renderDashboard();
       renderSchedule();
       renderAssignments();
@@ -2262,6 +2628,52 @@
       document.getElementById('dashUpcomingExams').innerHTML = upcomingExams.length
         ? upcomingExams.slice(0, 4).map(ex => renderExamCard(ex, true)).join('')
         : '<div class="empty-state"><div class="empty-ico">🎓</div>ยังไม่มีตารางสอบที่ใกล้ถึง</div>';
+
+      renderTomorrowPreview();
+    }
+
+    function renderTomorrowPreview() {
+      const tmrIdx = (new Date().getDay() + 1) % 7;
+      const tmrClasses = state.classes
+        .filter(c => Number(c.day) === tmrIdx && getClassStatus(c) !== 'cancelled')
+        .sort((a, b) => a.start.localeCompare(b.start));
+      const tmrTasks = state.tasks.filter(t => !t.done && getDaysDiff(t.date) === 1);
+      const tmrExams = state.exams.filter(e => !e.done && getDaysDiff(e.date) === 1);
+
+      const dayEl = document.getElementById('tomorrowDayName');
+      const badgeEl = document.getElementById('tomorrowSummaryBadge');
+      if (dayEl) dayEl.textContent = 'วัน' + DAYS_TH[tmrIdx];
+      if (badgeEl) {
+        badgeEl.textContent = tmrClasses.length
+          ? `เริ่มเรียน ${tmrClasses[0].start} น. (${tmrClasses.length} คาบ)`
+          : 'พรุ่งนี้ไม่มีเรียน 🎉';
+      }
+
+      const clsEl = document.getElementById('tomorrowClassesList');
+      if (clsEl) {
+        clsEl.innerHTML = tmrClasses.length
+          ? tmrClasses.map(c => `
+              <div class="tomorrow-pill">
+                <span style="display:flex;align-items:center;gap:7px;min-width:0">
+                  <span style="width:8px;height:8px;border-radius:50%;background:${c.color || '#4f46e5'};flex-shrink:0"></span>
+                  <strong style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${escapeHtml(c.name)}</strong>
+                </span>
+                <span style="font-size:0.75rem;color:var(--muted);flex-shrink:0">${c.start} · ${escapeHtml(getClassStatus(c) === 'online' ? 'ออนไลน์' : (c.room || '-'))}</span>
+              </div>
+            `).join('')
+          : '<div style="font-size:0.8rem;color:var(--muted);padding:6px 2px">ไม่มีคาบเรียนพรุ่งนี้</div>';
+      }
+
+      const dueEl = document.getElementById('tomorrowDueList');
+      if (dueEl) {
+        const items = [
+          ...tmrTasks.map(t => `<div class="tomorrow-pill"><span>📝 ${escapeHtml(t.title)}</span><span class="badge badge-warning">ส่ง ${t.time || '23:59'}</span></div>`),
+          ...tmrExams.map(e => `<div class="tomorrow-pill"><span>🎓 ${escapeHtml(e.subject)}</span><span class="badge badge-violet">สอบ ${e.start || ''}</span></div>`)
+        ];
+        dueEl.innerHTML = items.length
+          ? items.join('')
+          : '<div style="font-size:0.8rem;color:var(--muted);padding:6px 2px">ไม่มีงานหรือสอบวันพรุ่งนี้ ✨</div>';
+      }
     }
 
     function renderSchedule() {
@@ -2332,6 +2744,11 @@
       if (state.taskFilter === 'pending') list = list.filter(t => !t.done);
       else if (state.taskFilter === 'urgent') list = list.filter(t => !t.done && getDaysDiff(t.date) <= 3);
       else if (state.taskFilter === 'done') list = list.filter(t => t.done);
+      if (state.taskSubjectFilter) list = list.filter(t => (t.subject || '') === state.taskSubjectFilter);
+      if (state.taskSearch) {
+        const q = state.taskSearch.toLowerCase();
+        list = list.filter(t => (t.title || '').toLowerCase().includes(q) || (t.note || '').toLowerCase().includes(q) || (t.subject || '').toLowerCase().includes(q));
+      }
 
       list.sort((a, b) => {
         if (a.done !== b.done) return a.done ? 1 : -1;
@@ -2391,6 +2808,34 @@
         .sort((a, b) => (a.date + (a.start || '')).localeCompare(b.date + (b.start || '')));
 
       const dateLabel = now.toLocaleDateString('th-TH', { weekday: 'short', day: 'numeric', month: 'short' });
+
+      // LOCK SCREEN PREVIEWS
+      if (size === 'lock_rect') {
+        const nextC = todayClasses.find(c => getClassStatus(c) !== 'cancelled');
+        if (nextC) {
+          return `
+            <div class="lock-preview-rect">
+              <div style="font-size:0.7rem;font-weight:700;opacity:0.85">📚 คาบถัดไป ${nextC.start}–${nextC.end}</div>
+              <div style="font-size:0.95rem;font-weight:800;margin:2px 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${escapeHtml(nextC.name)}</div>
+              <div style="font-size:0.76rem;opacity:0.88">📍 ${escapeHtml(getClassStatus(nextC) === 'online' ? 'ออนไลน์' : (nextC.room || 'ไม่ระบุห้อง'))}</div>
+            </div>
+          `;
+        }
+        return `
+          <div class="lock-preview-rect">
+            <div style="font-size:0.72rem;font-weight:700;opacity:0.85">📅 วัน${DAYS_TH[todayIdx]} ${dateLabel}</div>
+            <div style="font-size:0.9rem;font-weight:800;margin:2px 0">ไม่มีคาบเรียนแล้ว 🎉</div>
+            <div style="font-size:0.74rem;opacity:0.85">งานค้าง ${pendingTasks.length} · สอบ ${upcomingExams.length}</div>
+          </div>
+        `;
+      }
+      if (size === 'lock_inline') {
+        const nextC = todayClasses.find(c => getClassStatus(c) !== 'cancelled');
+        const txt = nextC
+          ? `📚 ${nextC.start} ${escapeHtml(nextC.name)} · ${escapeHtml(getClassStatus(nextC) === 'online' ? 'ออนไลน์' : (nextC.room || '-'))}`
+          : (pendingTasks[0] ? `📝 ${escapeHtml(pendingTasks[0].title)}` : `🎉 วัน${DAYS_TH[todayIdx]}ไม่มีเรียนแล้ว`);
+        return `<div class="lock-preview-inline">${txt}</div>`;
+      }
 
       // 1. SMALL (2x2) — Compact summary
       if (size === 'sm') {
@@ -2530,7 +2975,7 @@
             <li>เปิดลิงก์เว็บนี้ผ่านแอป <strong>Safari</strong></li>
             <li>กดปุ่ม <strong>แชร์ (สี่เหลี่ยมมีลูกศรชี้ขึ้น)</strong> ด้านล่างหน้าจอ</li>
             <li>เลื่อนลงแล้วเลือก <strong>เพิ่มไปยังหน้าจอโฮม (Add to Home Screen)</strong></li>
-            <li>หากใช้วิดเจ็ต Scriptable ให้กด <strong>โหลดไฟล์ .json</strong> แล้วเซฟลงโฟลเดอร์ <code>iCloud Drive &gt; Scriptable</code></li>
+            <li>ตั้งค่า <strong>Firebase URL + Room ID</strong> ด้านข้าง แล้วคัดลอกโค้ด <strong>Scriptable Cloud v4.0</strong> ไปวางในแอป Scriptable (ไม่ต้องใช้ Shortcuts แล้ว!)</li>
           </ol>
         `;
       } else {
@@ -2629,6 +3074,7 @@
         document.getElementById('classRoom').value = c.room || '';
         document.getElementById('classTeacher').value = c.teacher || '';
         document.getElementById('classOnlineLink').value = c.onlineLink || '';
+        document.getElementById('classMaxAbsences').value = c.maxAbsences || 3;
         pickColor(c.color || COLORS[0]);
       } else {
         document.getElementById('classModalTitle').textContent = 'เพิ่มวิชาเรียน';
@@ -2653,6 +3099,8 @@
         teacher: document.getElementById('classTeacher').value.trim(),
         onlineLink: document.getElementById('classOnlineLink').value.trim(),
         status: prev ? getClassStatus(prev) : 'normal',
+        absences: prev ? (Number(prev.absences) || 0) : 0,
+        maxAbsences: Math.max(1, Number(document.getElementById('classMaxAbsences').value) || 3),
         color: document.getElementById('classColor').value
       };
       if (id) {
@@ -2666,6 +3114,7 @@
       closeModal('classModal');
       renderAll();
       showToast('บันทึกวิชาเรียนแล้ว');
+      triggerAutoSyncIfEnabled();
     }
 
     function deleteClass(id) {
@@ -2674,6 +3123,7 @@
       saveState();
       renderAll();
       showToast('ลบวิชาเรียนแล้ว');
+      triggerAutoSyncIfEnabled();
     }
 
     function openTaskModal(id = null) {
@@ -2720,6 +3170,7 @@
       closeModal('taskModal');
       renderAll();
       showToast('บันทึกกำหนดส่งงานแล้ว');
+      triggerAutoSyncIfEnabled();
     }
 
     function toggleTask(id) {
@@ -2729,9 +3180,8 @@
       saveState();
       renderAll();
       if (isAutoSyncEnabled()) {
-        showToast(t.done ? 'ติ๊กส่งงานเรียบร้อย ⚡ กำลังซิงก์วิดเจ็ต...' : 'เปลี่ยนกลับเป็นยังไม่เสร็จ ⚡ กำลังซิงก์วิดเจ็ต...');
-        clearTimeout(window._autoSyncTimer);
-        window._autoSyncTimer = setTimeout(() => syncToShortcut(true), 350);
+        showToast(t.done ? 'ติ๊กส่งงานเรียบร้อย ☁️ กำลังซิงก์คลาวด์...' : 'เปลี่ยนกลับเป็นยังไม่เสร็จ ☁️ กำลังซิงก์คลาวด์...');
+        triggerAutoSyncIfEnabled();
       } else {
         showToast(t.done ? 'ติ๊กส่งงานเรียบร้อย 🎉' : 'เปลี่ยนกลับเป็นยังไม่เสร็จ');
       }
@@ -2743,6 +3193,7 @@
       saveState();
       renderAll();
       showToast('ลบงานแล้ว');
+      triggerAutoSyncIfEnabled();
     }
 
     function openExamModal(id = null) {
@@ -2800,6 +3251,7 @@
       closeModal('examModal');
       renderAll();
       showToast('บันทึกตารางสอบแล้ว');
+      triggerAutoSyncIfEnabled();
     }
 
     function toggleExam(id) {
@@ -2809,9 +3261,8 @@
       saveState();
       renderAll();
       if (isAutoSyncEnabled()) {
-        showToast(ex.done ? 'สอบเสร็จแล้ว 1 วิชา ⚡ กำลังซิงก์วิดเจ็ต...' : 'เปลี่ยนกลับเป็นยังไม่ได้สอบ ⚡ กำลังซิงก์วิดเจ็ต...');
-        clearTimeout(window._autoSyncTimer);
-        window._autoSyncTimer = setTimeout(() => syncToShortcut(true), 350);
+        showToast(ex.done ? 'สอบเสร็จแล้ว 1 วิชา ☁️ กำลังซิงก์คลาวด์...' : 'เปลี่ยนกลับเป็นยังไม่ได้สอบ ☁️ กำลังซิงก์คลาวด์...');
+        triggerAutoSyncIfEnabled();
       } else {
         showToast(ex.done ? 'สอบเสร็จแล้ว 1 วิชา 🎉' : 'เปลี่ยนกลับเป็นยังไม่ได้สอบ');
       }
@@ -2823,6 +3274,7 @@
       saveState();
       renderAll();
       showToast('ลบรายการสอบแล้ว');
+      triggerAutoSyncIfEnabled();
     }
 
     function clearAllData() {
@@ -2867,6 +3319,37 @@
         const cur = examSel.value;
         examSel.innerHTML = `<option value="">-- เลือกวิชาจากตารางเรียน --</option>${opts}<option value="__custom__">+ พิมพ์ชื่อวิชาเอง...</option>`;
         if (cur) examSel.value = cur;
+      }
+
+      const subFilter = document.getElementById('taskSubjectFilter');
+      if (subFilter) {
+        const allTaskSubs = [...new Set([...subjects.map(s => s.name), ...state.tasks.map(t => t.subject).filter(Boolean)])];
+        subFilter.innerHTML = `<option value="">ทุกวิชา (${state.tasks.length})</option>` +
+          allTaskSubs.map(name => `<option value="${escapeHtml(name)}" ${name === state.taskSubjectFilter ? 'selected' : ''}>${escapeHtml(name)}</option>`).join('');
+      }
+    }
+
+    function setTaskSearch(val) {
+      state.taskSearch = (val || '').trim();
+      renderAssignments();
+    }
+
+    function setTaskSubjectFilter(val) {
+      state.taskSubjectFilter = val || '';
+      renderAssignments();
+    }
+
+    function adjustAbsence(id, delta) {
+      const c = state.classes.find(x => x.id === id);
+      if (!c) return;
+      const maxA = Number(c.maxAbsences) || 3;
+      c.absences = Math.max(0, (Number(c.absences) || 0) + delta);
+      saveState();
+      renderAll();
+      if (c.absences >= maxA) {
+        showToast(`⚠️ ${c.name}: ขาดเรียนครบโควตา (${c.absences}/${maxA}) แล้ว!`);
+      } else {
+        showToast(`${c.name}: ขาดเรียน ${c.absences}/${maxA} ครั้ง`);
       }
     }
 
@@ -2927,6 +3410,7 @@
       renderAll();
       const labels = { normal: 'เปลี่ยนกลับเป็นเรียนปกติแล้ว', online: 'มาร์กเป็นย้ายออนไลน์แล้ว 💻', cancelled: 'มาร์กเป็นงดคลาสแล้ว 🚫' };
       showToast(labels[status] || 'อัปเดตสถานะแล้ว');
+      triggerAutoSyncIfEnabled();
     }
 
     function promptClassOnlineLink(id) {
@@ -2947,6 +3431,7 @@
       saveState();
       renderAll();
       showToast('รีเซ็ตทุกวิชากลับเป็นสถานะปกติแล้ว 🔄');
+      triggerAutoSyncIfEnabled();
     }
 
     // ==========================================
@@ -3376,43 +3861,461 @@
       const el2 = document.getElementById('autoSyncToggleWidget');
       if (el1) el1.checked = flag;
       if (el2) el2.checked = flag;
-      showToast(flag ? 'เปิดซิงก์วิดเจ็ตออโต้เมื่อติ๊กงานแล้ว ⚡' : 'ปิดซิงก์วิดเจ็ตออโต้แล้ว');
+      showToast(flag ? 'เปิดซิงก์คลาวด์อัตโนมัติแล้ว ☁️' : 'ปิดซิงก์คลาวด์อัตโนมัติแล้ว');
     }
 
-    function loadShortcutName() {
+    function getFirebaseConfig() {
+      let url = (document.getElementById('firebaseUrlInput')?.value || localStorage.getItem(FIREBASE_URL_KEY) || '').trim();
+      let room = (document.getElementById('roomIdInput')?.value || localStorage.getItem(ROOM_ID_KEY) || '').trim();
+      url = url.replace(/\/+$/, '');
+      return { url, room };
+    }
+
+    function getFirebaseEndpoint() {
+      const { url, room } = getFirebaseConfig();
+      if (!url || !room) return null;
+      return `${url}/rooms/${encodeURIComponent(room)}.json`;
+    }
+
+    function setCloudUI(status, text) {
+      const pill = document.getElementById('cloudStatusPill');
+      const boxTxt = document.getElementById('cloudStatusText');
+      const timeEl = document.getElementById('cloudLastSync');
+      const nowStr = new Date().toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+
+      if (pill) {
+        pill.className = 'cloud-pill' + (status ? ' ' + status : '');
+        pill.textContent = status === 'synced' ? '☁️ ซิงก์แล้ว'
+          : status === 'syncing' ? '☁️ กำลังซิงก์...'
+          : status === 'error' ? '⚠️ ซิงก์ไม่ผ่าน'
+          : '☁️ ออฟไลน์';
+      }
+      if (boxTxt && text) boxTxt.textContent = text;
+      if (timeEl && (status === 'synced' || status === 'error')) {
+        timeEl.textContent = 'ล่าสุด ' + nowStr;
+      }
+    }
+
+    function loadCloudConfig() {
       try {
-        const saved = localStorage.getItem(SHORTCUT_KEY);
-        const el = document.getElementById('shortcutNameInput');
-        if (saved && el) el.value = saved;
+        const savedUrl = localStorage.getItem(FIREBASE_URL_KEY) || '';
+        const savedRoom = localStorage.getItem(ROOM_ID_KEY) || '';
+        const urlEl = document.getElementById('firebaseUrlInput');
+        const roomEl = document.getElementById('roomIdInput');
+        if (urlEl) urlEl.value = savedUrl;
+        if (roomEl) roomEl.value = savedRoom;
       } catch (e) {}
       const auto = isAutoSyncEnabled();
       const el1 = document.getElementById('autoSyncToggleTasks');
       const el2 = document.getElementById('autoSyncToggleWidget');
       if (el1) el1.checked = auto;
       if (el2) el2.checked = auto;
+      updateScriptableCodePreview();
     }
 
-    function saveShortcutName() {
+    function saveAndPushFirebase() {
+      const { url, room } = getFirebaseConfig();
+      if (!url || !url.startsWith('https://')) {
+        return showToast('กรุณากรอก Firebase Database URL ให้ถูกต้อง (ขึ้นต้นด้วย https://)');
+      }
+      if (!room) {
+        return showToast('กรุณาตั้งรหัสห้องส่วนตัว (Room ID) เช่น me_88');
+      }
       try {
-        const el = document.getElementById('shortcutNameInput');
-        if (el) localStorage.setItem(SHORTCUT_KEY, el.value.trim() || 'StudyPlanSync');
+        localStorage.setItem(FIREBASE_URL_KEY, url);
+        localStorage.setItem(ROOM_ID_KEY, room);
       } catch (e) {}
+      updateScriptableCodePreview();
+      syncToFirebase(false);
     }
 
-    function syncToShortcut(silent = false) {
-      const el = document.getElementById('shortcutNameInput');
-      const shortcutName = (el?.value || localStorage.getItem(SHORTCUT_KEY) || 'StudyPlanSync').trim() || 'StudyPlanSync';
-      try { localStorage.setItem(SHORTCUT_KEY, shortcutName); } catch (e) {}
+    async function syncToFirebase(silent = false) {
+      const endpoint = getFirebaseEndpoint();
+      if (!endpoint) {
+        if (!silent) {
+          showToast('ยังไม่ได้ตั้งค่า Firebase URL และ Room ID (ไปที่แท็บ คลาวด์)');
+          switchTab('widget');
+        }
+        return;
+      }
 
-      const payload = JSON.stringify({
+      setCloudUI('syncing', '🔄 กำลังส่งข้อมูลขึ้น Firebase...');
+      const payload = {
+        updatedAt: new Date().toISOString(),
+        activeSemester: state.activeSemester,
+        semesters: state.semesters,
         classes: state.classes,
         tasks: state.tasks,
         exams: state.exams
-      });
+      };
 
-      const url = `shortcuts://run-shortcut?name=${encodeURIComponent(shortcutName)}&input=text&text=${encodeURIComponent(payload)}`;
-      if (!silent) showToast(`กำลังซิงก์ผ่านคำสั่งลัด "${shortcutName}"...`);
-      window.location.href = url;
+      try {
+        const res = await fetch(endpoint, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const { room } = getFirebaseConfig();
+        setCloudUI('synced', `🟢 ซิงก์ขึ้น Firebase สำเร็จ (ห้อง: ${room})`);
+        if (!silent) showToast('ซิงก์ข้อมูลขึ้นคลาวด์เรียบร้อย ☁️');
+      } catch (err) {
+        setCloudUI('error', '🔴 ซิงก์ไม่สำเร็จ: ตรวจสอบ URL หรือสิทธิ์ Rules ใน Firebase');
+        if (!silent) showToast('ซิงก์ไม่สำเร็จ กรุณาตรวจสอบ Firebase URL และ Rules');
+      }
+    }
+
+    async function pullFromFirebase(silent = false) {
+      const endpoint = getFirebaseEndpoint();
+      if (!endpoint) {
+        if (!silent) showToast('กรุณากรอก Firebase URL และ Room ID ก่อน');
+        return;
+      }
+      setCloudUI('syncing', '⬇️ กำลังดึงข้อมูลจาก Firebase...');
+      try {
+        const res = await fetch(endpoint);
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const data = await res.json();
+        if (!data) {
+          setCloudUI('synced', '🟡 ยังไม่มีข้อมูลในห้องนี้บนคลาวด์ (กดซิงก์เพื่ออัปโหลดได้เลย)');
+          if (!silent) showToast('ห้องนี้ยังว่างอยู่บนคลาวด์ กด "บันทึก & ซิงก์ขึ้น Firebase" ได้เลย');
+          return;
+        }
+        if (data.semesters && typeof data.semesters === 'object' && Object.keys(data.semesters).length > 0) {
+          state.semesters = data.semesters;
+          state.activeSemester = (data.activeSemester && data.semesters[data.activeSemester])
+            ? data.activeSemester
+            : Object.keys(data.semesters)[0];
+          const cur = state.semesters[state.activeSemester];
+          state.classes = Array.isArray(cur.classes) ? cur.classes : [];
+          state.tasks = Array.isArray(cur.tasks) ? cur.tasks : [];
+          state.exams = Array.isArray(cur.exams) ? cur.exams : [];
+        } else {
+          state.classes = Array.isArray(data.classes) ? data.classes : [];
+          state.tasks = Array.isArray(data.tasks) ? data.tasks : [];
+          state.exams = Array.isArray(data.exams) ? data.exams : [];
+        }
+        saveState();
+        renderAll();
+        const { room } = getFirebaseConfig();
+        setCloudUI('synced', `🟢 ดึงข้อมูลจากคลาวด์แล้ว (ห้อง: ${room})`);
+        if (!silent) showToast('อัปเดตข้อมูลจาก Firebase เรียบร้อย ⬇️');
+      } catch (err) {
+        setCloudUI('error', '🔴 ดึงข้อมูลไม่สำเร็จ: ตรวจสอบ URL หรืออินเทอร์เน็ต');
+        if (!silent) showToast('ดึงข้อมูลไม่สำเร็จ กรุณาตรวจสอบการเชื่อมต่อ');
+      }
+    }
+
+    function runDemoSync() {
+      setCloudUI('syncing', '🧪 กำลังจำลองการซิงก์ขึ้น Firebase (Demo Mode)...');
+      setTimeout(() => {
+        const room = (document.getElementById('roomIdInput')?.value || 'demo_room').trim();
+        setCloudUI('synced', `🧪 จำลองซิงก์สำเร็จ! (ห้องตัวอย่าง: ${room})`);
+        showToast('ทดสอบจำลองซิงก์สำเร็จ 🧪 (ใส่ URL จริงเพื่อใช้งานจริง)');
+      }, 650);
+    }
+
+    function buildScriptableCloudCode() {
+      const { url, room } = getFirebaseConfig();
+      const safeUrl = url || 'https://YOUR-PROJECT-ID-default-rtdb.asia-southeast1.firebasedatabase.app';
+      const safeRoom = room || 'me_88';
+      const webUrl = (location.origin && location.origin !== 'null' && !location.origin.startsWith('file'))
+        ? (location.origin + location.pathname)
+        : 'https://moelle29.github.io/Std-pn/';
+
+      return `// ==========================================
+// StudyPlan Cloud Widget for Scriptable (v4.0)
+// ดึงข้อมูลตรงจาก Firebase Realtime Database (ไม่ต้องใช้ Shortcuts!)
+// รองรับหน้าจอล็อก (Inline / Rectangular / Circular) + หน้าจอโฮม 3 ขนาด
+// Parameter: all (รวม) | class (ตารางเรียน) | task (งานค้าง+ถัดไป) | exam (ตารางสอบ)
+// ==========================================
+
+const FIREBASE_URL = "${safeUrl}";
+const ROOM_ID = "${safeRoom}";
+const WEB_URL = "${webUrl}";
+
+const ENDPOINT = FIREBASE_URL.replace(/\/+$/, "") + "/rooms/" + encodeURIComponent(ROOM_ID) + ".json";
+const CACHE_FILE = "studyplan-cloud-cache.json";
+const DAYS_TH = ["อาทิตย์", "จันทร์", "อังคาร", "พุธ", "พฤหัสบดี", "ศุกร์", "เสาร์"];
+const MONTHS_SHORT = ["ม.ค.", "ก.พ.", "มี.ค.", "เม.ย.", "พ.ค.", "มิ.ย.", "ก.ค.", "ส.ค.", "ก.ย.", "ต.ค.", "พ.ย.", "ธ.ค."];
+const EXAM_LABELS = { midterm: "กลางภาค", final: "ปลายภาค", quiz: "สอบย่อย" };
+
+async function loadCloudData() {
+  const fm = FileManager.local();
+  const cachePath = fm.joinPath(fm.documentsDirectory(), CACHE_FILE);
+  try {
+    const req = new Request(ENDPOINT);
+    req.timeoutInterval = 10;
+    const data = await req.loadJSON();
+    if (data && (Array.isArray(data.classes) || Array.isArray(data.tasks))) {
+      const clean = {
+        classes: Array.isArray(data.classes) ? data.classes : [],
+        tasks: Array.isArray(data.tasks) ? data.tasks : [],
+        exams: Array.isArray(data.exams) ? data.exams : []
+      };
+      try { fm.writeString(cachePath, JSON.stringify(clean)); } catch (e) {}
+      return { data: clean };
+    }
+    return { error: "ห้อง " + ROOM_ID + " ยังไม่มีข้อมูล\nกรุณากดซิงก์จากหน้าเว็บก่อน" };
+  } catch (e) {
+    if (fm.fileExists(cachePath)) {
+      try {
+        return { data: JSON.parse(fm.readString(cachePath)), offline: true };
+      } catch (err) {}
+    }
+    return { error: "เชื่อมต่อ Firebase ไม่สำเร็จ\nตรวจสอบเน็ตหรือ URL" };
+  }
+}
+
+function toMinutes(t) {
+  const p = String(t || "00:00").split(":").map(Number);
+  return (p[0] || 0) * 60 + (p[1] || 0);
+}
+
+function getDaysDiff(dateStr) {
+  const now = new Date();
+  const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  const p = String(dateStr || "").split("-").map(Number);
+  if (p.length !== 3) return 999;
+  return Math.round((new Date(p[0], p[1] - 1, p[2]) - today) / 86400000);
+}
+
+function getRoomLabel(c) {
+  if (c.status === "cancelled") return "งดคลาส";
+  if (c.status === "online") return "ออนไลน์";
+  return c.room ? c.room : "ไม่ระบุห้อง";
+}
+
+function getNextOrCurrentClass(todayClasses, now) {
+  const cur = now.getHours() * 60 + now.getMinutes();
+  for (const c of todayClasses.filter(x => x.status !== "cancelled")) {
+    if (toMinutes(c.end) > cur) return { item: c, isNow: cur >= toMinutes(c.start) };
+  }
+  return null;
+}
+
+async function createWidget() {
+  const w = new ListWidget();
+  const family = config.widgetFamily || "medium";
+  const mode = (args.widgetParameter || "all").trim().toLowerCase();
+  const isLock = family.startsWith("accessory");
+  w.url = WEB_URL;
+
+  const res = await loadCloudData();
+  if (res.error) {
+    if (family === "accessoryInline") { w.addText("📅 StudyPlan: ยังไม่มีข้อมูล"); return w; }
+    if (!isLock) { w.backgroundColor = Color.dynamic(new Color("#ffffff"), new Color("#0f172a")); w.setPadding(14, 15, 14, 15); }
+    const t = w.addText("📅 StudyPlan Cloud"); t.font = Font.boldSystemFont(13);
+    w.addSpacer(4);
+    const e = w.addText(res.error); e.font = Font.systemFont(10); e.textOpacity = 0.75;
+    return w;
+  }
+
+  const { classes, tasks, exams } = res.data;
+  const now = new Date();
+  const todayIdx = now.getDay();
+  const dateLabel = now.getDate() + " " + MONTHS_SHORT[now.getMonth()];
+
+  const todayClasses = classes.filter(c => Number(c.day) === todayIdx).sort((a, b) => String(a.start).localeCompare(String(b.start)));
+  const pendingTasks = tasks.filter(t => !t.done).sort((a, b) => (String(a.date) + String(a.time || "")).localeCompare(String(b.date) + String(b.time || "")));
+  const upcomingExams = exams.filter(e => !e.done).sort((a, b) => (String(a.date) + String(a.start || "")).localeCompare(String(b.date) + String(b.start || "")));
+  const nextInfo = getNextOrCurrentClass(todayClasses, now);
+
+  // LOCK SCREEN: INLINE
+  if (family === "accessoryInline") {
+    if (mode === "task") {
+      w.addText(pendingTasks[0] ? ("📝 " + pendingTasks[0].title) : "✨ ไม่มีงานค้าง");
+      return w;
+    }
+    if (mode === "exam") {
+      w.addText(upcomingExams[0] ? ("🎓 " + upcomingExams[0].subject) : "🎓 ไม่มีกำหนดสอบ");
+      return w;
+    }
+    if (nextInfo) {
+      const c = nextInfo.item;
+      w.addText((nextInfo.isNow ? "● " : "📚 ") + c.start + " " + c.name + " · " + getRoomLabel(c));
+    } else if (pendingTasks[0]) {
+      w.addText("📝 " + pendingTasks[0].title);
+    } else {
+      w.addText("🎉 วัน" + DAYS_TH[todayIdx] + "ไม่มีเรียนแล้ว");
+    }
+    return w;
+  }
+
+  // LOCK SCREEN: RECTANGULAR
+  if (family === "accessoryRectangular") {
+    w.setPadding(2, 4, 2, 4);
+    if (nextInfo) {
+      const c = nextInfo.item;
+      const top = w.addText((nextInfo.isNow ? "● กำลังเรียน " : "📚 คาบถัดไป ") + c.start + "–" + c.end);
+      top.font = Font.boldSystemFont(10); top.textOpacity = 0.85; top.lineLimit = 1;
+      const nm = w.addText(c.name); nm.font = Font.boldSystemFont(13); nm.lineLimit = 1;
+      const rm = w.addText("📍 " + getRoomLabel(c)); rm.font = Font.mediumSystemFont(11); rm.textOpacity = 0.85; rm.lineLimit = 1;
+    } else {
+      const top = w.addText("📅 วัน" + DAYS_TH[todayIdx] + " " + dateLabel); top.font = Font.boldSystemFont(11);
+      const l1 = w.addText("ไม่มีคาบเรียนแล้ว 🎉"); l1.font = Font.semiboldSystemFont(12);
+      const l2 = w.addText("งานค้าง " + pendingTasks.length + " · สอบ " + upcomingExams.length); l2.font = Font.systemFont(10); l2.textOpacity = 0.8;
+    }
+    return w;
+  }
+
+  // LOCK SCREEN: CIRCULAR
+  if (family === "accessoryCircular") {
+    w.setPadding(4, 4, 4, 4);
+    const t1 = w.addText(nextInfo ? nextInfo.item.start : String(todayClasses.length));
+    t1.font = Font.boldSystemFont(nextInfo ? 13 : 16); t1.centerAlignText();
+    const t2 = w.addText(nextInfo ? getRoomLabel(nextInfo.item) : "คาบ");
+    t2.font = Font.mediumSystemFont(9); t2.textOpacity = 0.85; t2.lineLimit = 1; t2.centerAlignText();
+    return w;
+  }
+
+  // HOME SCREEN WIDGETS
+  const bgColor = Color.dynamic(new Color("#ffffff"), new Color("#0f172a"));
+  const cardBg = Color.dynamic(new Color("#f1f5f9"), new Color("#1e293b"));
+  const textPrimary = Color.dynamic(new Color("#0f172a"), new Color("#f8fafc"));
+  const textMuted = Color.dynamic(new Color("#64748b"), new Color("#94a3b8"));
+  const accentColor = Color.dynamic(new Color("#4f46e5"), new Color("#818cf8"));
+  const violetColor = Color.dynamic(new Color("#7c3aed"), new Color("#a78bfa"));
+  const dangerColor = Color.dynamic(new Color("#ef4444"), new Color("#f87171"));
+  const warnColor = Color.dynamic(new Color("#d97706"), new Color("#fbbf24"));
+
+  w.backgroundColor = bgColor;
+  w.setPadding(13, 14, 13, 14);
+
+  const head = w.addStack(); head.centerAlignContent();
+  let hdr = family === "small" ? "📅 StudyPlan" : ("📅 StudyPlan • วัน" + DAYS_TH[todayIdx]);
+  if (mode === "class") hdr = family === "small" ? "📚 เรียนวันนี้" : ("📚 ตารางเรียน • วัน" + DAYS_TH[todayIdx]);
+  else if (mode === "task") hdr = "📝 กำหนดส่งงาน";
+  else if (mode === "exam") hdr = "🎓 ตารางสอบ";
+  const appTitle = head.addText(hdr); appTitle.font = Font.boldSystemFont(12); appTitle.textColor = mode === "exam" ? violetColor : accentColor;
+  head.addSpacer();
+  const dt = head.addText((res.offline ? "⚡ " : "") + dateLabel); dt.font = Font.mediumSystemFont(11); dt.textColor = textMuted;
+  w.addSpacer(7);
+
+  const limitSingle = family === "large" ? 6 : family === "medium" ? 3 : 2;
+  if (mode === "class") {
+    if (!todayClasses.length) addEmpty(w, "ไม่มีคาบเรียนวันนี้ 🎉", textMuted);
+    else for (const c of todayClasses.slice(0, limitSingle)) { addClassRow(w, c, cardBg, textPrimary, textMuted, family === "large"); w.addSpacer(4); }
+    w.addSpacer(); return w;
+  }
+
+  if (mode === "task") {
+    const overdue = pendingTasks.filter(t => getDaysDiff(t.date) < 0);
+    const nextT = pendingTasks.filter(t => getDaysDiff(t.date) >= 0);
+    if (!pendingTasks.length) { addEmpty(w, "ส่งงานครบหมดแล้ว ✨", textMuted); }
+    else {
+      addSection(w, "🔴 งานค้าง (" + overdue.length + ")", dangerColor);
+      if (!overdue.length) addEmpty(w, "ไม่มีงานค้าง ✨", textMuted);
+      else for (const t of overdue.slice(0, family === "small" ? 1 : 2)) {
+        addRow(w, t.title, "เลย " + Math.abs(getDaysDiff(t.date)) + "ว.", "●", "#ef4444", cardBg, textPrimary, dangerColor); w.addSpacer(3);
+      }
+      w.addSpacer(5);
+      addSection(w, "📌 งานถัดไป (" + nextT.length + ")", accentColor);
+      if (!nextT.length) addEmpty(w, "ยังไม่มีงานถัดไป", textMuted);
+      else for (const t of nextT.slice(0, family === "small" ? 1 : 3)) {
+        const d = getDaysDiff(t.date);
+        const b = d === 0 ? "วันนี้" : d === 1 ? "พรุ่งนี้" : ("อีก " + d + "ว.");
+        addRow(w, t.title, b, "○", d <= 1 ? "#f59e0b" : "#4f46e5", cardBg, textPrimary, d <= 3 ? warnColor : textMuted); w.addSpacer(3);
+      }
+    }
+    w.addSpacer(); return w;
+  }
+
+  if (mode === "exam") {
+    if (!upcomingExams.length) addEmpty(w, "ยังไม่มีกำหนดสอบ 🎓", textMuted);
+    else for (const ex of upcomingExams.slice(0, limitSingle)) {
+      const d = getDaysDiff(ex.date);
+      const b = d < 0 ? "ผ่านแล้ว" : d === 0 ? "วันนี้!" : d === 1 ? "พรุ่งนี้" : ("อีก " + d + "ว.");
+      addRow(w, ex.subject, b, "●", "#7c3aed", cardBg, textPrimary, d <= 3 ? dangerColor : violetColor); w.addSpacer(4);
+    }
+    w.addSpacer(); return w;
+  }
+
+  if (family === "small") {
+    const cnt = w.addText(todayClasses.length + " คาบเรียน"); cnt.font = Font.boldSystemFont(18); cnt.textColor = textPrimary;
+    const sub = w.addText("งาน " + pendingTasks.length + " · สอบ " + upcomingExams.length); sub.font = Font.mediumSystemFont(10); sub.textColor = textMuted;
+    w.addSpacer();
+    const sc = nextInfo ? nextInfo.item : todayClasses[0];
+    if (sc) addClassRow(w, sc, cardBg, textPrimary, textMuted, false);
+    else addEmpty(w, "ไม่มีเรียนวันนี้ 🎉", textMuted);
+    return w;
+  }
+
+  if (family === "medium") {
+    const cols = w.addStack(); cols.layoutHorizontally(); cols.topAlignContent();
+    const left = cols.addStack(); left.layoutVertically();
+    addSection(left, "เรียนวันนี้ (" + todayClasses.length + ")", textMuted);
+    if (!todayClasses.length) addEmpty(left, "ว่างทั้งวัน 🎉", textMuted);
+    else for (const c of todayClasses.slice(0, 2)) { addClassRow(left, c, cardBg, textPrimary, textMuted, false); left.addSpacer(4); }
+    cols.addSpacer(8);
+    const right = cols.addStack(); right.layoutVertically();
+    addSection(right, "งาน (" + pendingTasks.length + ") & สอบ (" + upcomingExams.length + ")", textMuted);
+    for (const t of pendingTasks.slice(0, 2)) {
+      const d = getDaysDiff(t.date);
+      addRow(right, t.title, d < 0 ? "เลย" : d === 0 ? "วันนี้" : (d + "ว."), "○", d <= 0 ? "#ef4444" : "#f59e0b", cardBg, textPrimary, d <= 0 ? dangerColor : warnColor); right.addSpacer(4);
+    }
+    if (upcomingExams[0]) {
+      const d = getDaysDiff(upcomingExams[0].date);
+      addRow(right, upcomingExams[0].subject, d === 0 ? "วันนี้!" : (d + "ว."), "●", "#7c3aed", cardBg, textPrimary, violetColor);
+    }
+    w.addSpacer(); return w;
+  }
+
+  const summary = w.addStack(); summary.layoutHorizontally();
+  addStatPill(summary, String(todayClasses.length), "คาบวันนี้", accentColor, cardBg, textMuted); summary.addSpacer(6);
+  addStatPill(summary, String(pendingTasks.length), "งานค้าง", dangerColor, cardBg, textMuted); summary.addSpacer(6);
+  addStatPill(summary, String(upcomingExams.length), "ตารางสอบ", violetColor, cardBg, textMuted);
+  w.addSpacer(8);
+  addSection(w, "📚 ตารางเรียนวันนี้ (" + todayClasses.length + ")", textMuted);
+  if (!todayClasses.length) addEmpty(w, "ไม่มีคาบเรียนวันนี้ 🎉", textMuted);
+  else for (const c of todayClasses.slice(0, 3)) { addClassRow(w, c, cardBg, textPrimary, textMuted, true); w.addSpacer(4); }
+  w.addSpacer(5);
+  addSection(w, "📝 งานที่ต้องทำ (" + pendingTasks.length + ")", textMuted);
+  if (!pendingTasks.length) addEmpty(w, "ส่งงานครบหมดแล้ว ✨", textMuted);
+  else for (const t of pendingTasks.slice(0, 3)) {
+    const d = getDaysDiff(t.date);
+    addRow(w, t.title, d < 0 ? "เลยกำหนด" : d === 0 ? "ส่งวันนี้" : ("อีก " + d + " วัน"), "○", d <= 0 ? "#ef4444" : "#f59e0b", cardBg, textPrimary, d <= 0 ? dangerColor : warnColor); w.addSpacer(4);
+  }
+  w.addSpacer(); return w;
+}
+
+function addClassRow(parent, c, bg, tc, mc, full) {
+  const row = parent.addStack(); row.backgroundColor = bg; row.cornerRadius = 8; row.setPadding(5, 8, 5, 8); row.centerAlignContent();
+  const dot = row.addText("●"); dot.font = Font.systemFont(8); dot.textColor = new Color(c.status === "cancelled" ? "#94a3b8" : (c.color || "#4f46e5"));
+  row.addSpacer(6);
+  const info = row.addStack(); info.layoutVertically();
+  const nm = info.addText(String(c.name || "")); nm.font = Font.semiboldSystemFont(11); nm.textColor = c.status === "cancelled" ? mc : tc; nm.lineLimit = 1;
+  const sub = info.addText((full ? (c.start + "–" + c.end) : c.start) + " · 📍 " + getRoomLabel(c)); sub.font = Font.mediumSystemFont(9); sub.textColor = mc; sub.lineLimit = 1;
+  row.addSpacer();
+}
+function addStatPill(p, num, lbl, nc, bg, lc) {
+  const b = p.addStack(); b.layoutVertically(); b.backgroundColor = bg; b.cornerRadius = 10; b.setPadding(5, 8, 5, 8); b.centerAlignContent();
+  const n = b.addText(num); n.font = Font.boldSystemFont(14); n.textColor = nc; n.centerAlignText();
+  const l = b.addText(lbl); l.font = Font.mediumSystemFont(9); l.textColor = lc; l.centerAlignText();
+}
+function addSection(p, txt, col) { const s = p.addText(txt); s.font = Font.boldSystemFont(10); s.textColor = col; p.addSpacer(3); }
+function addEmpty(p, txt, col) { const e = p.addText(txt); e.font = Font.systemFont(11); e.textColor = col; }
+function addRow(p, title, right, ico, hex, bg, tc, rc) {
+  const r = p.addStack(); r.backgroundColor = bg; r.cornerRadius = 8; r.setPadding(5, 8, 5, 8); r.centerAlignContent();
+  const i = r.addText(ico); i.font = Font.boldSystemFont(ico === "○" ? 11 : 8); i.textColor = new Color(hex); r.addSpacer(6);
+  const t = r.addText(String(title || "")); t.font = Font.semiboldSystemFont(11); t.textColor = tc; t.lineLimit = 1; r.addSpacer(6);
+  const rt = r.addText(String(right || "")); rt.font = Font.boldSystemFont(10); rt.textColor = rc; rt.lineLimit = 1;
+}
+
+const widget = await createWidget();
+if (config.runsInWidget) Script.setWidget(widget);
+else await widget.presentMedium();
+Script.complete();`;
+    }
+
+    function updateScriptableCodePreview() {
+      const box = document.getElementById('scriptableCodeBox');
+      if (box) box.value = buildScriptableCloudCode();
+    }
+
+    function copyScriptableCode() {
+      const codeText = buildScriptableCloudCode();
+      copyToClipboard(codeText, 'คัดลอกโค้ด Scriptable Cloud v4.0 แล้ว 📋');
     }
 
     function copyBackupText() {
@@ -3433,6 +4336,7 @@
         saveState();
         renderAll();
         showToast('กู้คืนข้อมูลสำเร็จ!');
+        triggerAutoSyncIfEnabled();
       } catch (e) {
         showToast('รูปแบบข้อความไม่ถูกต้อง กรุณาตรวจสอบอีกครั้ง');
       }
@@ -3477,13 +4381,16 @@
       document.body.innerHTML = buildWidgetHtml(urlParams.get('size') || 'md', urlParams.get('theme') || 'light');
     } else {
       applyPageTheme(state.pageTheme, false);
-      loadShortcutName();
+      loadCloudConfig();
       generateAppleTouchIcon();
       initColorSwatches();
       setGuideOS('ios');
       updateClock();
       setInterval(updateClock, 1000);
       renderAll();
+      if (getFirebaseEndpoint()) {
+        pullFromFirebase(true);
+      }
     }
   </script>
 </body>
