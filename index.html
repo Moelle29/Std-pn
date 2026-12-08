@@ -4034,7 +4034,7 @@ const FIREBASE_URL = "${safeUrl}";
 const ROOM_ID = "${safeRoom}";
 const WEB_URL = "${webUrl}";
 
-const ENDPOINT = FIREBASE_URL.replace(/\/+$/, "") + "/rooms/" + encodeURIComponent(ROOM_ID) + ".json";
+const ENDPOINT = (FIREBASE_URL.endsWith("/") ? FIREBASE_URL.slice(0, -1) : FIREBASE_URL) + "/rooms/" + encodeURIComponent(ROOM_ID) + ".json";
 const CACHE_FILE = "studyplan-cloud-cache.json";
 const DAYS_TH = ["อาทิตย์", "จันทร์", "อังคาร", "พุธ", "พฤหัสบดี", "ศุกร์", "เสาร์"];
 const MONTHS_SHORT = ["ม.ค.", "ก.พ.", "มี.ค.", "เม.ย.", "พ.ค.", "มิ.ย.", "ก.ค.", "ส.ค.", "ก.ย.", "ต.ค.", "พ.ย.", "ธ.ค."];
@@ -4056,14 +4056,14 @@ async function loadCloudData() {
       try { fm.writeString(cachePath, JSON.stringify(clean)); } catch (e) {}
       return { data: clean };
     }
-    return { error: "ห้อง " + ROOM_ID + " ยังไม่มีข้อมูล\nกรุณากดซิงก์จากหน้าเว็บก่อน" };
+    return { error: "ห้อง " + ROOM_ID + " ยังไม่มีข้อมูล\\nกรุณากดซิงก์จากหน้าเว็บก่อน" };
   } catch (e) {
     if (fm.fileExists(cachePath)) {
       try {
         return { data: JSON.parse(fm.readString(cachePath)), offline: true };
       } catch (err) {}
     }
-    return { error: "เชื่อมต่อ Firebase ไม่สำเร็จ\nตรวจสอบเน็ตหรือ URL" };
+    return { error: "เชื่อมต่อ Firebase ไม่สำเร็จ\\nตรวจสอบเน็ตหรือ URL" };
   }
 }
 
