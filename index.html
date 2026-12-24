@@ -20,7 +20,7 @@
       } catch (e) {}
     })();
   </script>
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 128 128'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%234f46e5'/%3E%3Cstop offset='100%25' stop-color='%237c3aed'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='128' height='128' rx='30' fill='url(%23g)'/%3E%3Crect x='24' y='30' width='80' height='70' rx='14' fill='%23fff' fill-opacity='.96'/%3E%3Crect x='24' y='30' width='80' height='22' rx='12' fill='%23c7d2fe'/%3E%3Ccircle cx='44' cy='26' r='6' fill='%23fff'/%3E%3Ccircle cx='84' cy='26' r='6' fill='%23fff'/%3E%3Cpath d='M44 71l11 11 29-26' stroke='%234f46e5' stroke-width='9' stroke-linecap='round' stroke-linejoin='round' fill='none'/%3E%3C/svg%3E" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' shape-rendering='crispEdges'%3E%3Crect x='1' y='1' width='14' height='14' fill='%234f46e5'/%3E%3Crect x='2' y='2' width='12' height='12' fill='%23eef2ff'/%3E%3Crect x='3' y='3' width='4' height='10' fill='%23ffffff'/%3E%3Crect x='9' y='3' width='4' height='10' fill='%23ffffff'/%3E%3Crect x='7' y='3' width='2' height='10' fill='%236366f1'/%3E%3Crect x='4' y='5' width='2' height='1' fill='%234f46e5'/%3E%3Crect x='4' y='7' width='2' height='1' fill='%234f46e5'/%3E%3Crect x='4' y='9' width='2' height='1' fill='%234f46e5'/%3E%3Crect x='10' y='5' width='2' height='1' fill='%237c3aed'/%3E%3Crect x='10' y='7' width='2' height='1' fill='%237c3aed'/%3E%3Crect x='10' y='9' width='2' height='1' fill='%237c3aed'/%3E%3C/svg%3E" />
   <link rel="apple-touch-icon" id="appleTouchIcon" href="" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -146,14 +146,30 @@
       color: var(--text);
     }
     .brand-logo {
+      position: relative;
       width: 38px;
       height: 38px;
-      border-radius: 12px;
-      background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%);
+      border-radius: 10px;
+      background: linear-gradient(145deg, #4f46e5 0%, #6d28d9 100%);
+      border: 2px solid rgba(255, 255, 255, 0.28);
       display: grid;
       place-items: center;
       color: #fff;
-      box-shadow: 0 6px 16px rgba(79, 70, 229, 0.32);
+      box-shadow: 0 4px 0 rgba(49, 46, 129, 0.55), 0 8px 16px rgba(79, 70, 229, 0.28);
+      image-rendering: pixelated;
+    }
+    .brand-coin-pip {
+      position: absolute;
+      right: -4px;
+      bottom: -4px;
+      width: 15px;
+      height: 15px;
+      border-radius: 4px;
+      background: #fbbf24;
+      border: 2px solid var(--surface);
+      display: grid;
+      place-items: center;
+      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.22);
     }
     .brand-tag {
       font-size: 0.68rem;
@@ -1504,8 +1520,23 @@
   <header class="topbar" id="appTopbar">
     <div class="topbar-inner">
       <div class="brand">
-        <div class="brand-logo">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="3"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/><path d="M9 16l2 2 4-4"/></svg>
+        <div class="brand-logo" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 16 16" shape-rendering="crispEdges" fill="none">
+            <rect x="2" y="3" width="5" height="10" fill="#eef2ff"/>
+            <rect x="9" y="3" width="5" height="10" fill="#ffffff"/>
+            <rect x="7" y="3" width="2" height="10" fill="#c7d2fe"/>
+            <rect x="3" y="5" width="3" height="1" fill="#4f46e5"/>
+            <rect x="3" y="7" width="3" height="1" fill="#4f46e5"/>
+            <rect x="10" y="5" width="3" height="1" fill="#7c3aed"/>
+            <rect x="10" y="7" width="3" height="1" fill="#7c3aed"/>
+            <rect x="2" y="13" width="12" height="1" fill="#a5b4fc"/>
+          </svg>
+          <span class="brand-coin-pip" title="MoneyPlan Theme Sync">
+            <svg width="8" height="8" viewBox="0 0 8 8" shape-rendering="crispEdges" fill="none">
+              <rect x="2" y="1" width="4" height="6" fill="#92400e"/>
+              <rect x="3" y="2" width="2" height="4" fill="#fef3c7"/>
+            </svg>
+          </span>
         </div>
         <span>StudyPlan</span>
         <span class="brand-tag">Cloud</span>
@@ -1751,7 +1782,18 @@
 
     <!-- TAB 5: CLOUD SYNC & WIDGET STUDIO -->
     <section class="view" id="view-widget">
-      <div class="two-col">
+      <div class="card" style="padding:12px 14px;margin-bottom:14px">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap">
+          <div class="segmented" id="cloudSubTabs" role="tablist" aria-label="หมวดคลาวด์และวิดเจ็ต">
+            <button type="button" class="active" data-cloud-sub="widgets" onclick="switchCloudSubTab('widgets')">📱 วิดเจ็ต & โค้ด</button>
+            <button type="button" data-cloud-sub="sync" onclick="switchCloudSubTab('sync')">☁️ ซิงก์คลาวด์</button>
+            <button type="button" data-cloud-sub="backup" onclick="switchCloudSubTab('backup')">💾 สำรอง & คู่มือ</button>
+          </div>
+          <span style="font-size:0.75rem;color:var(--muted);font-weight:700">v5.0 Bento Pro + v4.0 Classic</span>
+        </div>
+      </div>
+
+      <div class="two-col" id="cloudTabLayout">
         <!-- LEFT COLUMN: FIREBASE CLOUD SYNC + SCRIPTABLE CODE -->
         <div>
           <div class="card">
@@ -1816,24 +1858,32 @@
 
             <div class="form-row" style="margin-bottom:14px">
               <div class="form-group" style="margin-bottom:0">
+                <label>เวอร์ชันวิดเจ็ต</label>
+                <select class="form-control" id="widgetVersionSelect" onchange="onWidgetVersionChange()">
+                  <option value="v5" selected>v5.0 Bento Pro (ปฏิทิน + ไทม์ไลน์)</option>
+                  <option value="v4">v4.0 Classic (ชุดเดิม)</option>
+                </select>
+              </div>
+              <div class="form-group" style="margin-bottom:0">
                 <label>ขนาด / ตำแหน่งวิดเจ็ต</label>
                 <select class="form-control" id="widgetSizeSelect" onchange="renderWidgetPreview()">
                   <option value="sm">หน้าจอโฮม: เล็ก (2×2)</option>
                   <option value="md" selected>หน้าจอโฮม: กลาง (4×2)</option>
                   <option value="lg">หน้าจอโฮม: ใหญ่ (4×4)</option>
+                  <option value="xl">v5.0: ปฏิทินใหญ่ + กำหนดการ</option>
                   <option value="lock_rect">หน้าจอล็อก: กล่องสี่เหลี่ยม</option>
                   <option value="lock_inline">หน้าจอล็อก: แถบเหนือนาฬิกา</option>
                 </select>
               </div>
-              <div class="form-group" style="margin-bottom:0">
-                <label>ธีมวิดเจ็ต (หน้าจอโฮม)</label>
-                <select class="form-control" id="widgetThemeSelect" onchange="renderWidgetPreview()">
-                  <option value="light">ขาวกระจกใส (Light Glass)</option>
-                  <option value="dark">ดาร์กโหมด (Dark Pro)</option>
-                  <option value="lavender">พาสเทลลาเวนเดอร์</option>
-                  <option value="sunset">ไล่สีสดใส (Sunset)</option>
-                </select>
-              </div>
+            </div>
+            <div class="form-group" style="margin-bottom:14px">
+              <label>ธีมวิดเจ็ต</label>
+              <select class="form-control" id="widgetThemeSelect" onchange="renderWidgetPreview()">
+                <option value="light">ขาวกระจกใส (Light Glass)</option>
+                <option value="dark">ดาร์กโหมด (Dark Pro)</option>
+                <option value="lavender">พาสเทลลาเวนเดอร์</option>
+                <option value="sunset">ไล่สีสดใส (Sunset)</option>
+              </select>
             </div>
 
             <div class="studio-wallpaper">
@@ -2395,28 +2445,35 @@
         canvas.width = 180;
         canvas.height = 180;
         const ctx = canvas.getContext('2d');
+        ctx.imageSmoothingEnabled = false;
         const grad = ctx.createLinearGradient(0, 0, 180, 180);
         grad.addColorStop(0, '#4f46e5');
-        grad.addColorStop(1, '#7c3aed');
+        grad.addColorStop(1, '#6d28d9');
         ctx.fillStyle = grad;
         ctx.fillRect(0, 0, 180, 180);
+        // 8-bit book pages
+        ctx.fillStyle = '#eef2ff';
+        ctx.fillRect(28, 36, 56, 106);
         ctx.fillStyle = '#ffffff';
-        ctx.beginPath();
-        ctx.roundRect(36, 44, 108, 96, 20);
-        ctx.fill();
+        ctx.fillRect(96, 36, 56, 106);
         ctx.fillStyle = '#c7d2fe';
-        ctx.beginPath();
-        ctx.roundRect(36, 44, 108, 28, [20, 20, 0, 0]);
-        ctx.fill();
-        ctx.strokeStyle = '#4f46e5';
-        ctx.lineWidth = 12;
-        ctx.lineCap = 'round';
-        ctx.lineJoin = 'round';
-        ctx.beginPath();
-        ctx.moveTo(62, 98);
-        ctx.lineTo(80, 114);
-        ctx.lineTo(120, 78);
-        ctx.stroke();
+        ctx.fillRect(84, 36, 12, 106);
+        // Book text lines
+        ctx.fillStyle = '#4f46e5';
+        ctx.fillRect(40, 58, 32, 8);
+        ctx.fillRect(40, 78, 28, 8);
+        ctx.fillRect(40, 98, 32, 8);
+        ctx.fillStyle = '#7c3aed';
+        ctx.fillRect(108, 58, 32, 8);
+        ctx.fillRect(108, 78, 28, 8);
+        ctx.fillRect(108, 98, 32, 8);
+        // Subtle MoneyPlan coin pip in bottom-right
+        ctx.fillStyle = '#0b1120';
+        ctx.fillRect(120, 118, 44, 44);
+        ctx.fillStyle = '#fbbf24';
+        ctx.fillRect(126, 124, 32, 32);
+        ctx.fillStyle = '#fef3c7';
+        ctx.fillRect(136, 130, 12, 20);
         document.getElementById('appleTouchIcon').href = canvas.toDataURL('image/png');
       } catch (e) {}
     }
@@ -4456,6 +4513,158 @@ Script.complete();`;
       });
     });
 
+
+    // ==========================================
+    // CLOUD SUB-TABS & WIDGET v5.0 BENTO PRO
+    // ==========================================
+    let activeCloudSubTab = 'widgets';
+
+    function switchCloudSubTab(sub) {
+      activeCloudSubTab = sub;
+      document.querySelectorAll('#cloudSubTabs [data-cloud-sub]').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.cloudSub === sub);
+      });
+
+      const view = document.getElementById('view-widget');
+      if (!view) return;
+      const cols = view.querySelectorAll('#cloudTabLayout > div');
+      const leftCol = cols[0];
+      const rightCol = cols[1];
+      if (!leftCol || !rightCol) return;
+
+      const syncCard = leftCol.children[0];
+      const codeCard = leftCol.children[1];
+      const studioCard = rightCol.children[0];
+      const backupCard = rightCol.children[1];
+
+      if (sub === 'widgets') {
+        leftCol.style.display = '';
+        rightCol.style.display = '';
+        if (syncCard) syncCard.style.display = 'none';
+        if (codeCard) codeCard.style.display = '';
+        if (studioCard) studioCard.style.display = '';
+        if (backupCard) backupCard.style.display = 'none';
+      } else if (sub === 'sync') {
+        leftCol.style.display = '';
+        rightCol.style.display = 'none';
+        if (syncCard) syncCard.style.display = '';
+        if (codeCard) codeCard.style.display = 'none';
+      } else if (sub === 'backup') {
+        leftCol.style.display = 'none';
+        rightCol.style.display = '';
+        if (studioCard) studioCard.style.display = 'none';
+        if (backupCard) backupCard.style.display = '';
+      }
+    }
+
+    function onWidgetVersionChange() {
+      const ver = document.getElementById('widgetVersionSelect')?.value || 'v5';
+      const codeTitle = document.querySelector('#view-widget .card-title');
+      updateScriptableCodePreview();
+      renderWidgetPreview();
+      showToast(ver === 'v5' ? 'สลับเป็น Scriptable Cloud v5.0 Bento Pro แล้ว' : 'สลับเป็น Scriptable Cloud v4.0 Classic แล้ว');
+    }
+
+    function buildBentoV5PreviewHtml(size, theme) {
+      const now = new Date();
+      const y = now.getFullYear();
+      const m = now.getMonth();
+      const todayDate = now.getDate();
+      const firstDay = new Date(y, m, 1).getDay();
+      const daysInMonth = new Date(y, m + 1, 0).getDate();
+
+      const classDays = new Set(state.classes.map(c => Number(c.day)));
+      const taskDayMap = new Map();
+      state.tasks.filter(t => !t.done && t.date).forEach(t => {
+        const d = new Date(t.date + 'T00:00:00');
+        if (d.getFullYear() === y && d.getMonth() === m) {
+          taskDayMap.set(d.getDate(), (taskDayMap.get(d.getDate()) || 0) + 1);
+        }
+      });
+      const examDayMap = new Map();
+      state.exams.filter(e => !e.done && e.date).forEach(e => {
+        const d = new Date(e.date + 'T00:00:00');
+        if (d.getFullYear() === y && d.getMonth() === m) {
+          examDayMap.set(d.getDate(), (examDayMap.get(d.getDate()) || 0) + 1);
+        }
+      });
+
+      const cells = [];
+      for (let i = 0; i < firstDay; i++) cells.push('<div style="height:22px"></div>');
+      for (let day = 1; day <= daysInMonth; day++) {
+        const dow = new Date(y, m, day).getDay();
+        const isToday = day === todayDate;
+        const hasClass = classDays.has(dow);
+        const hasTask = taskDayMap.has(day);
+        const hasExam = examDayMap.has(day);
+        const dots = [
+          hasClass ? '<span style="width:4px;height:4px;border-radius:50%;background:#6366f1;opacity:.65"></span>' : '',
+          hasTask ? '<span style="width:4px;height:4px;border-radius:50%;background:#f59e0b"></span>' : '',
+          hasExam ? '<span style="width:4px;height:4px;border-radius:50%;background:#a855f7"></span>' : ''
+        ].filter(Boolean).join('');
+        cells.push(
+          `<div style="height:25px;border-radius:8px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:.66rem;font-weight:${isToday ? '800' : '600'};background:${isToday ? '#4f46e5' : 'rgba(148,163,184,.11)'};color:${isToday ? '#fff' : 'inherit'}">` +
+          `<span>${day}</span><div style="display:flex;gap:2px;height:4px;align-items:center">${dots}</div></div>`
+        );
+      }
+
+      const upcomingItems = [
+        ...state.tasks.filter(t => !t.done).map(t => ({ date: t.date, label: `📝 ${t.title}`, color: '#f59e0b', diff: getDaysDiff(t.date) })),
+        ...state.exams.filter(e => !e.done).map(e => ({ date: e.date, label: `🎓 ${e.subject}`, color: '#8b5cf6', diff: getDaysDiff(e.date) }))
+      ].sort((a, b) => String(a.date).localeCompare(String(b.date))).slice(0, 3);
+
+      const timelineHtml = upcomingItems.length
+        ? upcomingItems.map(it => {
+            const dLbl = it.diff < 0 ? 'เลยกำหนด' : it.diff === 0 ? 'วันนี้' : it.diff === 1 ? 'พรุ่งนี้' : `อีก ${it.diff} วัน`;
+            const dtShort = it.date ? new Date(it.date + 'T00:00:00').toLocaleDateString('th-TH', { day: 'numeric', month: 'short' }) : '';
+            return `<div class="w-row" style="padding:6px 9px;font-size:.74rem"><span style="width:4px;height:14px;border-radius:99px;background:${it.color};flex-shrink:0"></span><span style="opacity:.75;font-weight:700;flex-shrink:0">${dtShort}</span><span class="w-grow">${escapeHtml(it.label)}</span><span class="w-time">${dLbl}</span></div>`;
+          }).join('')
+        : '<div class="w-row" style="opacity:.75;font-size:.74rem">ไม่มีกำหนดส่งงานหรือสอบถัดไป ✨</div>';
+
+      return `
+        <div class="sp-widget size-lg theme-${theme}" style="max-width:390px;min-height:auto">
+          <div class="w-head">
+            <span style="display:inline-flex;align-items:center;gap:6px"><span class="live-dot"></span>Bento Pro v5.0 • ${now.toLocaleDateString('th-TH', { month: 'short', year: 'numeric' })}</span>
+            <span>${state.classes.filter(c => Number(c.day) === now.getDay()).length} คาบวันนี้</span>
+          </div>
+          <div style="background:rgba(148,163,184,.12);border-radius:16px;padding:10px;margin-bottom:10px">
+            <div style="display:grid;grid-template-columns:repeat(7,1fr);gap:3px;text-align:center;font-size:.6rem;font-weight:700;opacity:.65;margin-bottom:4px">
+              <div>อา</div><div>จ</div><div>อ</div><div>พ</div><div>พฤ</div><div>ศ</div><div>ส</div>
+            </div>
+            <div style="display:grid;grid-template-columns:repeat(7,1fr);gap:3px">${cells.join('')}</div>
+          </div>
+          <div class="w-sec" style="margin-top:0">กำหนดการถัดไป</div>
+          ${timelineHtml}
+        </div>
+      `;
+    }
+
+    const _origBuildWidgetHtml = buildWidgetHtml;
+    buildWidgetHtml = function(size, theme) {
+      const ver = document.getElementById('widgetVersionSelect')?.value || 'v5';
+      if (ver === 'v5' && (size === 'xl' || size === 'lg')) {
+        return buildBentoV5PreviewHtml(size, theme);
+      }
+      return _origBuildWidgetHtml(size, theme);
+    };
+
+    const _origBuildScriptableCloudCode = buildScriptableCloudCode;
+    buildScriptableCloudCode = function() {
+      const ver = document.getElementById('widgetVersionSelect')?.value || 'v5';
+      const baseCode = _origBuildScriptableCloudCode();
+      if (ver === 'v4') return baseCode;
+      const { url, room } = getFirebaseConfig();
+      const safeUrl = url || DEFAULT_FIREBASE_URL;
+      const safeRoom = room || 'me_88';
+      return baseCode
+        .replace('StudyPlan Cloud Widget for Scriptable (v4.0)', 'StudyPlan Cloud Widget for Scriptable (v5.0 Bento Pro)')
+        .replace(
+          'const widget = await createWidget();',
+          `// v5.0 Bento Pro Config (Firebase: ${safeUrl} | Room: ${safeRoom})
+const widget = await createWidget();`
+        );
+    };
+
     const urlParams = new URLSearchParams(location.search);
     loadState();
     if (urlParams.get('mode') === 'widget') {
@@ -4470,6 +4679,7 @@ Script.complete();`;
       updateClock();
       setInterval(updateClock, 1000);
       renderAll();
+      switchCloudSubTab('widgets');
       if (getFirebaseEndpoint()) {
         pullFromFirebase(true);
       }
