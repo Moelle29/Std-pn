@@ -1452,6 +1452,51 @@
       .modal { border-radius: 24px; padding: 24px; }
       .toast { bottom: 28px; }
     }
+
+    /* Lock viewport & prevent horizontal wobble on mobile */
+    html {
+      overflow-x: clip;
+      width: 100%;
+      max-width: 100%;
+      overscroll-behavior-x: none;
+    }
+    body {
+      overflow-x: clip;
+      width: 100%;
+      max-width: 100%;
+      overscroll-behavior-x: none;
+      touch-action: pan-y;
+    }
+    .topbar, .container, .view, .card, .hero, .tomorrow-card, .sem-bar {
+      max-width: 100%;
+      min-width: 0;
+    }
+    .two-col > *, .stats-grid > *, .tomorrow-grid > *, .form-row > *, .ics-btn-grid > * {
+      min-width: 0;
+      max-width: 100%;
+    }
+    .form-group, .form-control, .scriptable-code-box, .backup-box {
+      min-width: 0;
+      max-width: 100%;
+    }
+    .toast {
+      max-width: calc(100vw - 28px);
+      white-space: normal;
+      text-align: center;
+    }
+    @media (max-width: 639px) {
+      .topbar { padding-left: 12px; padding-right: 12px; }
+      .topbar-inner { gap: 6px; }
+      .brand { gap: 7px; font-size: 1.04rem; min-width: 0; }
+      .brand-logo { width: 32px; height: 32px; border-radius: 10px; flex-shrink: 0; }
+      .brand-tag { display: none; }
+      .top-actions { gap: 6px; flex-shrink: 0; }
+      .pip-quick-btn { display: none; }
+      .cloud-pill { height: 34px; padding: 0 9px; font-size: 0.72rem; }
+      .theme-toggle-btn { height: 34px; padding: 0 9px; }
+      .container { padding: 14px 12px; }
+      .card { padding: 16px 14px; }
+    }
   </style>
 </head>
 <body>
@@ -1726,7 +1771,7 @@
 
             <div class="form-group">
               <label>Firebase Realtime Database URL</label>
-              <input type="url" class="form-control" id="firebaseUrlInput" placeholder="https://your-project-default-rtdb.asia-southeast1.firebasedatabase.app" oninput="updateScriptableCodePreview()" />
+              <input type="url" class="form-control" id="firebaseUrlInput" value="https://studyplan-cloud-default-rtdb.asia-southeast1.firebasedatabase.app" placeholder="https://studyplan-cloud-default-rtdb.asia-southeast1.firebasedatabase.app" oninput="updateScriptableCodePreview()" />
             </div>
 
             <div class="form-row">
@@ -2143,6 +2188,7 @@
   <script>
     const STORAGE_KEY = 'studyplan_data_v1';
     const THEME_KEY = 'studyplan_theme_v1';
+    const DEFAULT_FIREBASE_URL = 'https://studyplan-cloud-default-rtdb.asia-southeast1.firebasedatabase.app';
     const FIREBASE_URL_KEY = 'studyplan_firebase_url_v1';
     const ROOM_ID_KEY = 'studyplan_room_id_v1';
     const AUTOSYNC_KEY = 'studyplan_autosync_v1';
@@ -3865,7 +3911,7 @@
     }
 
     function getFirebaseConfig() {
-      let url = (document.getElementById('firebaseUrlInput')?.value || localStorage.getItem(FIREBASE_URL_KEY) || '').trim();
+      let url = (document.getElementById('firebaseUrlInput')?.value || localStorage.getItem(FIREBASE_URL_KEY) || DEFAULT_FIREBASE_URL).trim();
       let room = (document.getElementById('roomIdInput')?.value || localStorage.getItem(ROOM_ID_KEY) || '').trim();
       url = url.replace(/\/+$/, '');
       return { url, room };
@@ -3898,7 +3944,7 @@
 
     function loadCloudConfig() {
       try {
-        const savedUrl = localStorage.getItem(FIREBASE_URL_KEY) || '';
+        const savedUrl = localStorage.getItem(FIREBASE_URL_KEY) || DEFAULT_FIREBASE_URL;
         const savedRoom = localStorage.getItem(ROOM_ID_KEY) || '';
         const urlEl = document.getElementById('firebaseUrlInput');
         const roomEl = document.getElementById('roomIdInput');
@@ -4053,7 +4099,7 @@
 
     function buildScriptableCloudCode() {
       const { url, room } = getFirebaseConfig();
-      const safeUrl = url || 'https://YOUR-PROJECT-ID-default-rtdb.asia-southeast1.firebasedatabase.app';
+      const safeUrl = url || DEFAULT_FIREBASE_URL;
       const safeRoom = room || 'me_88';
       const webUrl = (location.origin && location.origin !== 'null' && !location.origin.startsWith('file'))
         ? (location.origin + location.pathname)
