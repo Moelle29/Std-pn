@@ -1838,7 +1838,7 @@
 
           <div class="card">
             <div class="card-header">
-              <h2 class="card-title"><span class="title-dot" style="background:#4f46e5"></span>โค้ดวิดเจ็ต Scriptable (Cloud v4.0)</h2>
+              <h2 class="card-title" id="scriptableCardTitle"><span class="title-dot" style="background:#4f46e5"></span>โค้ดวิดเจ็ต Scriptable (v5.0 Bento Pro)</h2>
               <button class="btn btn-sm btn-primary" onclick="copyScriptableCode()">📋 คัดลอกโค้ด</button>
             </div>
             <p style="font-size:0.8rem;color:var(--muted);margin-top:0">
@@ -1856,7 +1856,7 @@
               <span class="badge badge-info">Home & Lock Screen</span>
             </div>
 
-            <div class="form-row" style="margin-bottom:14px">
+            <div class="form-row" style="margin-bottom:10px">
               <div class="form-group" style="margin-bottom:0">
                 <label>เวอร์ชันวิดเจ็ต</label>
                 <select class="form-control" id="widgetVersionSelect" onchange="onWidgetVersionChange()">
@@ -1866,7 +1866,7 @@
               </div>
               <div class="form-group" style="margin-bottom:0">
                 <label>ขนาด / ตำแหน่งวิดเจ็ต</label>
-                <select class="form-control" id="widgetSizeSelect" onchange="renderWidgetPreview()">
+                <select class="form-control" id="widgetSizeSelect" onchange="onWidgetOptionChange()">
                   <option value="sm">หน้าจอโฮม: เล็ก (2×2)</option>
                   <option value="md" selected>หน้าจอโฮม: กลาง (4×2)</option>
                   <option value="lg">หน้าจอโฮม: ใหญ่ (4×4)</option>
@@ -1876,18 +1876,46 @@
                 </select>
               </div>
             </div>
-            <div class="form-group" style="margin-bottom:14px">
-              <label>ธีมวิดเจ็ต</label>
-              <select class="form-control" id="widgetThemeSelect" onchange="renderWidgetPreview()">
-                <option value="light">ขาวกระจกใส (Light Glass)</option>
-                <option value="dark">ดาร์กโหมด (Dark Pro)</option>
-                <option value="lavender">พาสเทลลาเวนเดอร์</option>
-                <option value="sunset">ไล่สีสดใส (Sunset)</option>
-              </select>
+            <div class="form-row" style="margin-bottom:12px">
+              <div class="form-group" style="margin-bottom:0">
+                <label>โหมดข้อมูล (Parameter)</label>
+                <select class="form-control" id="widgetParamSelect" onchange="onWidgetOptionChange()">
+                  <option value="all" selected>all — รวมทุกอย่าง (เรียน + งาน + สอบ)</option>
+                  <option value="class">class — เฉพาะตารางเรียนวันนี้</option>
+                  <option value="task">task — เฉพาะงานค้าง & ถัดไป</option>
+                  <option value="exam">exam — เฉพาะตารางสอบ</option>
+                </select>
+              </div>
+              <div class="form-group" style="margin-bottom:0">
+                <label>ธีมวิดเจ็ต (พรีวิว)</label>
+                <select class="form-control" id="widgetThemeSelect" onchange="renderWidgetPreview()">
+                  <option value="light">ขาวกระจกใส (Light Glass)</option>
+                  <option value="dark">ดาร์กโหมด (Dark Pro)</option>
+                  <option value="lavender">พาสเทลลาเวนเดอร์</option>
+                  <option value="sunset">ไล่สีสดใส (Sunset)</option>
+                </select>
+              </div>
             </div>
 
             <div class="studio-wallpaper">
               <div id="widgetPreviewMount" style="width:100%;display:flex;justify-content:center"></div>
+            </div>
+
+            <!-- Dynamic Scriptable Copy & Parameter Box (MoneyPlan style) -->
+            <div id="widgetDynamicGuide" style="background:var(--primary-soft);border:1px solid var(--border);border-radius:14px;padding:12px 14px;margin-bottom:14px">
+              <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:8px">
+                <strong style="font-size:0.84rem;color:var(--primary)" id="wdgGuideTitle">📌 ขั้นตอนตั้งค่าวิดเจ็ตที่คุณเลือก</strong>
+                <span class="badge badge-info" id="wdgGuideScriptBadge">Script: StudyPlanV5</span>
+              </div>
+              <div style="font-size:0.8rem;color:var(--text-2);line-height:1.55" id="wdgGuideSteps"></div>
+              <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:10px">
+                <div style="flex:1;min-width:140px;background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:7px 10px;display:flex;align-items:center;justify-content:space-between;gap:6px">
+                  <span style="font-size:0.74rem;color:var(--muted);font-weight:700">Parameter:</span>
+                  <code id="wdgGuideParamVal" style="font-size:0.84rem;font-weight:800;color:var(--primary)">all</code>
+                </div>
+                <button type="button" class="btn btn-outline btn-sm" onclick="copyWidgetParameter()">คัดลอก Parameter</button>
+                <button type="button" class="btn btn-primary btn-sm" onclick="copyScriptableCode()">📋 คัดลอกโค้ดชุดนี้</button>
+              </div>
             </div>
 
             <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px">
@@ -4515,7 +4543,7 @@ Script.complete();`;
 
 
     // ==========================================
-    // CLOUD SUB-TABS & WIDGET v5.0 BENTO PRO
+    // CLOUD SUB-TABS, WIDGET v5.0 BENTO PRO & DYNAMIC GUIDE
     // ==========================================
     let activeCloudSubTab = 'widgets';
 
@@ -4559,10 +4587,65 @@ Script.complete();`;
 
     function onWidgetVersionChange() {
       const ver = document.getElementById('widgetVersionSelect')?.value || 'v5';
-      const codeTitle = document.querySelector('#view-widget .card-title');
+      const titleEl = document.getElementById('scriptableCardTitle');
+      if (titleEl) {
+        titleEl.innerHTML = ver === 'v5'
+          ? '<span class="title-dot" style="background:#4f46e5"></span>โค้ดวิดเจ็ต Scriptable (v5.0 Bento Pro)'
+          : '<span class="title-dot" style="background:#4f46e5"></span>โค้ดวิดเจ็ต Scriptable (v4.0 Classic)';
+      }
       updateScriptableCodePreview();
       renderWidgetPreview();
+      updateWidgetDynamicGuide();
       showToast(ver === 'v5' ? 'สลับเป็น Scriptable Cloud v5.0 Bento Pro แล้ว' : 'สลับเป็น Scriptable Cloud v4.0 Classic แล้ว');
+    }
+
+    function onWidgetOptionChange() {
+      renderWidgetPreview();
+      updateWidgetDynamicGuide();
+    }
+
+    function copyWidgetParameter() {
+      const param = document.getElementById('widgetParamSelect')?.value || 'all';
+      copyToClipboard(param, `คัดลอก Parameter "${param}" แล้ว`);
+    }
+
+    function updateWidgetDynamicGuide() {
+      const ver = document.getElementById('widgetVersionSelect')?.value || 'v5';
+      const size = document.getElementById('widgetSizeSelect')?.value || 'md';
+      const param = document.getElementById('widgetParamSelect')?.value || 'all';
+
+      const scriptName = ver === 'v5' ? 'StudyPlanV5' : 'StudyPlan';
+      const sizeLabels = {
+        sm: 'หน้าจอโฮม: ขนาดเล็ก (Small)',
+        md: 'หน้าจอโฮม: ขนาดกลาง (Medium)',
+        lg: 'หน้าจอโฮม: ขนาดใหญ่ (Large)',
+        xl: 'หน้าจอโฮม: ขนาดใหญ่/XL (ปฏิทิน + กำหนดการ)',
+        lock_rect: 'หน้าจอล็อก: กล่องสี่เหลี่ยม (Rectangular)',
+        lock_inline: 'หน้าจอล็อก: แถบเหนือนาฬิกา (Inline)'
+      };
+      const paramLabels = {
+        all: 'รวมทุกอย่าง (เรียน + งาน + สอบ)',
+        class: 'เฉพาะตารางเรียนวันนี้',
+        task: 'เฉพาะงานค้าง & ถัดไป',
+        exam: 'เฉพาะตารางสอบ'
+      };
+
+      const badge = document.getElementById('wdgGuideScriptBadge');
+      const title = document.getElementById('wdgGuideTitle');
+      const steps = document.getElementById('wdgGuideSteps');
+      const pVal = document.getElementById('wdgGuideParamVal');
+
+      if (badge) badge.textContent = `Script: ${scriptName}`;
+      if (title) title.textContent = `📌 วิธีตั้งค่าวิดเจ็ตที่เลือก (${ver === 'v5' ? 'v5.0 Bento Pro' : 'v4.0 Classic'})`;
+      if (pVal) pVal.textContent = param;
+      if (steps) {
+        steps.innerHTML = `
+          1) กด <strong>คัดลอกโค้ดชุดนี้</strong> แล้วนำไปวางในแอป <strong>Scriptable</strong> ตั้งชื่อว่า <code>${scriptName}</code><br/>
+          2) เพิ่มวิดเจ็ต <strong>${sizeLabels[size] || size}</strong> บนหน้าจอของคุณ<br/>
+          3) แตะค้างวิดเจ็ต → <strong>แก้ไขวิดเจ็ต</strong> → ช่อง <strong>Script</strong> เลือก <code>${scriptName}</code><br/>
+          4) ช่อง <strong>Parameter</strong> วางคำว่า <code>${param}</code> <span style="opacity:.8">(${paramLabels[param] || ''})</span>
+        `;
+      }
     }
 
     function buildBentoV5PreviewHtml(size, theme) {
@@ -4608,8 +4691,13 @@ Script.complete();`;
         );
       }
 
+      const todayClasses = state.classes
+        .filter(c => Number(c.day) === now.getDay())
+        .sort((a, b) => a.start.localeCompare(b.start));
+      const pendingTasks = state.tasks.filter(t => !t.done);
+
       const upcomingItems = [
-        ...state.tasks.filter(t => !t.done).map(t => ({ date: t.date, label: `📝 ${t.title}`, color: '#f59e0b', diff: getDaysDiff(t.date) })),
+        ...pendingTasks.map(t => ({ date: t.date, label: `📝 ${t.title}`, color: '#f59e0b', diff: getDaysDiff(t.date) })),
         ...state.exams.filter(e => !e.done).map(e => ({ date: e.date, label: `🎓 ${e.subject}`, color: '#8b5cf6', diff: getDaysDiff(e.date) }))
       ].sort((a, b) => String(a.date).localeCompare(String(b.date))).slice(0, 3);
 
@@ -4625,7 +4713,17 @@ Script.complete();`;
         <div class="sp-widget size-lg theme-${theme}" style="max-width:390px;min-height:auto">
           <div class="w-head">
             <span style="display:inline-flex;align-items:center;gap:6px"><span class="live-dot"></span>Bento Pro v5.0 • ${now.toLocaleDateString('th-TH', { month: 'short', year: 'numeric' })}</span>
-            <span>${state.classes.filter(c => Number(c.day) === now.getDay()).length} คาบวันนี้</span>
+            <span>${todayClasses.length} คาบวันนี้</span>
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px">
+            <div style="background:rgba(148,163,184,.12);border-radius:12px;padding:7px 9px;min-width:0">
+              <div style="font-size:.64rem;font-weight:800;opacity:.7;margin-bottom:3px">📚 วันนี้เรียนอะไร</div>
+              ${todayClasses.length ? todayClasses.slice(0, 2).map(c => `<div style="font-size:.71rem;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${c.start} ${escapeHtml(c.name)}</div>`).join('') : '<div style="font-size:.71rem;opacity:.75">ว่างทั้งวัน 🎉</div>'}
+            </div>
+            <div style="background:rgba(148,163,184,.12);border-radius:12px;padding:7px 9px;min-width:0">
+              <div style="font-size:.64rem;font-weight:800;opacity:.7;margin-bottom:3px">📝 งานค้าง (${pendingTasks.length})</div>
+              ${pendingTasks.length ? pendingTasks.slice(0, 2).map(t => `<div style="font-size:.71rem;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">• ${escapeHtml(t.title)}</div>`).join('') : '<div style="font-size:.71rem;opacity:.75">เคลียร์ครบ ✨</div>'}
+            </div>
           </div>
           <div style="background:rgba(148,163,184,.12);border-radius:16px;padding:10px;margin-bottom:10px">
             <div style="display:grid;grid-template-columns:repeat(7,1fr);gap:3px;text-align:center;font-size:.6rem;font-weight:700;opacity:.65;margin-bottom:4px">
@@ -4637,6 +4735,210 @@ Script.complete();`;
           ${timelineHtml}
         </div>
       `;
+    }
+
+    function buildScriptableV5Code() {
+      const { url, room } = getFirebaseConfig();
+      const safeUrl = url || DEFAULT_FIREBASE_URL;
+      const safeRoom = room || 'me_88';
+      const webUrl = (location.origin && location.origin !== 'null' && !location.origin.startsWith('file'))
+        ? (location.origin + location.pathname)
+        : 'https://moelle29.github.io/Std-pn/';
+
+      const lines = [
+        '// ==========================================',
+        '// StudyPlan Cloud Widget for Scriptable (v5.0 Bento Pro)',
+        '// ตั้งชื่อสคริปต์: StudyPlanV5 (ใช้คู่กับ StudyPlan v4.0 ได้เลย)',
+        '// Parameter: all | class | task | exam',
+        '// ==========================================',
+        '',
+        `const FIREBASE_URL = "${safeUrl}";`,
+        `const ROOM_ID = "${safeRoom}";`,
+        `const WEB_URL = "${webUrl}";`,
+        '',
+        'const ENDPOINT = (FIREBASE_URL.endsWith("/") ? FIREBASE_URL.slice(0, -1) : FIREBASE_URL) + "/rooms/" + encodeURIComponent(ROOM_ID) + ".json";',
+        'const CACHE_FILE = "studyplan-cloud-cache.json";',
+        'const DAYS_TH = ["อาทิตย์", "จันทร์", "อังคาร", "พุธ", "พฤหัสบดี", "ศุกร์", "เสาร์"];',
+        'const DAY_SHORT = ["อา", "จ", "อ", "พ", "พฤ", "ศ", "ส"];',
+        'const MONTHS_SHORT = ["ม.ค.", "ก.พ.", "มี.ค.", "เม.ย.", "พ.ค.", "มิ.ย.", "ก.ค.", "ส.ค.", "ก.ย.", "ต.ค.", "พ.ย.", "ธ.ค."];',
+        'const EXAM_LABELS = { midterm: "กลางภาค", final: "ปลายภาค", quiz: "สอบย่อย" };',
+        '',
+        'async function loadCloudData() {',
+        '  const fm = FileManager.local();',
+        '  const cachePath = fm.joinPath(fm.documentsDirectory(), CACHE_FILE);',
+        '  try {',
+        '    const req = new Request(ENDPOINT);',
+        '    req.timeoutInterval = 10;',
+        '    const data = await req.loadJSON();',
+        '    if (data && (Array.isArray(data.classes) || Array.isArray(data.tasks))) {',
+        '      const clean = {',
+        '        classes: Array.isArray(data.classes) ? data.classes : [],',
+        '        tasks: Array.isArray(data.tasks) ? data.tasks : [],',
+        '        exams: Array.isArray(data.exams) ? data.exams : []',
+        '      };',
+        '      try { fm.writeString(cachePath, JSON.stringify(clean)); } catch (e) {}',
+        '      return { data: clean };',
+        '    }',
+        '    return { error: "ห้อง " + ROOM_ID + " ยังไม่มีข้อมูล" };',
+        '  } catch (e) {',
+        '    if (fm.fileExists(cachePath)) {',
+        '      try { return { data: JSON.parse(fm.readString(cachePath)), offline: true }; } catch (err) {}',
+        '    }',
+        '    return { error: "เชื่อมต่อ Firebase ไม่สำเร็จ" };',
+        '  }',
+        '}',
+        '',
+        'function getDaysDiff(dateStr) {',
+        '  const now = new Date();',
+        '  const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());',
+        '  const p = String(dateStr || "").split("-").map(Number);',
+        '  if (p.length !== 3) return 999;',
+        '  return Math.round((new Date(p[0], p[1] - 1, p[2]) - today) / 86400000);',
+        '}',
+        '',
+        'function fmtShortDate(dateStr) {',
+        '  const p = String(dateStr || "").split("-").map(Number);',
+        '  if (p.length !== 3) return "";',
+        '  return p[2] + " " + MONTHS_SHORT[p[1] - 1];',
+        '}',
+        '',
+        'function getRoomLabel(c) {',
+        '  if (c.status === "cancelled") return "งดคลาส";',
+        '  if (c.status === "online") return "ออนไลน์";',
+        '  return c.room ? c.room : "ไม่ระบุห้อง";',
+        '}',
+        '',
+        'function drawCalendarGrid(parent, classes, tasks, exams, now, colors) {',
+        '  const y = now.getFullYear();',
+        '  const m = now.getMonth();',
+        '  const todayDate = now.getDate();',
+        '  const firstDow = new Date(y, m, 1).getDay();',
+        '  const daysInMonth = new Date(y, m + 1, 0).getDate();',
+        '  const classDows = new Set(classes.filter(c => c.status !== "cancelled").map(c => Number(c.day)));',
+        '  const taskDays = new Set();',
+        '  tasks.filter(t => !t.done && t.date).forEach(t => {',
+        '    const p = String(t.date).split("-").map(Number);',
+        '    if (p[0] === y && p[1] - 1 === m) taskDays.add(p[2]);',
+        '  });',
+        '  const examDays = new Set();',
+        '  exams.filter(e => !e.done && e.date).forEach(e => {',
+        '    const p = String(e.date).split("-").map(Number);',
+        '    if (p[0] === y && p[1] - 1 === m) examDays.add(p[2]);',
+        '  });',
+        '  const box = parent.addStack();',
+        '  box.layoutVertically();',
+        '  box.backgroundColor = colors.cardBg;',
+        '  box.cornerRadius = 14;',
+        '  box.setPadding(8, 8, 8, 8);',
+        '  const hdr = box.addStack(); hdr.layoutHorizontally();',
+        '  for (let i = 0; i < 7; i++) {',
+        '    const cell = hdr.addStack(); cell.size = new Size(0, 14); cell.centerAlignContent();',
+        '    cell.addSpacer();',
+        '    const t = cell.addText(DAY_SHORT[i]); t.font = Font.boldSystemFont(8); t.textColor = colors.muted;',
+        '    cell.addSpacer();',
+        '  }',
+        '  box.addSpacer(4);',
+        '  let day = 1;',
+        '  for (let row = 0; row < 6 && day <= daysInMonth; row++) {',
+        '    const rStack = box.addStack(); rStack.layoutHorizontally();',
+        '    for (let col = 0; col < 7; col++) {',
+        '      const cell = rStack.addStack(); cell.layoutVertically(); cell.centerAlignContent(); cell.size = new Size(0, 22);',
+        '      if ((row === 0 && col < firstDow) || day > daysInMonth) {',
+        '        const sp = cell.addText(" "); sp.font = Font.systemFont(8);',
+        '      } else {',
+        '        const isToday = day === todayDate;',
+        '        if (isToday) { cell.backgroundColor = colors.accent; cell.cornerRadius = 6; }',
+        '        const numRow = cell.addStack(); numRow.addSpacer();',
+        '        const nt = numRow.addText(String(day));',
+        '        nt.font = isToday ? Font.boldSystemFont(9) : Font.mediumSystemFont(9);',
+        '        nt.textColor = isToday ? Color.white() : colors.text;',
+        '        numRow.addSpacer();',
+        '        const dotRow = cell.addStack(); dotRow.addSpacer();',
+        '        if (examDays.has(day)) { const d = dotRow.addText("●"); d.font = Font.systemFont(4); d.textColor = isToday ? Color.white() : new Color("#a855f7"); }',
+        '        if (taskDays.has(day)) { const d = dotRow.addText("●"); d.font = Font.systemFont(4); d.textColor = isToday ? Color.white() : new Color("#f59e0b"); }',
+        '        if (!examDays.has(day) && !taskDays.has(day) && classDows.has(col)) { const d = dotRow.addText("●"); d.font = Font.systemFont(4); d.textColor = isToday ? Color.white() : new Color("#6366f1", 0.55); }',
+        '        dotRow.addSpacer();',
+        '        day++;',
+        '      }',
+        '    }',
+        '    if (day <= daysInMonth) box.addSpacer(2);',
+        '  }',
+        '}',
+        '',
+        'async function createWidget() {',
+        '  const w = new ListWidget();',
+        '  w.url = WEB_URL;',
+        '  const res = await loadCloudData();',
+        '  const colors = {',
+        '    bg: Color.dynamic(new Color("#ffffff"), new Color("#0b1120")),',
+        '    cardBg: Color.dynamic(new Color("#f1f5f9"), new Color("#162036")),',
+        '    text: Color.dynamic(new Color("#0f172a"), new Color("#f8fafc")),',
+        '    muted: Color.dynamic(new Color("#64748b"), new Color("#94a3b8")),',
+        '    accent: new Color("#4f46e5"),',
+        '    warn: new Color("#f59e0b"),',
+        '    danger: new Color("#ef4444"),',
+        '    violet: new Color("#8b5cf6")',
+        '  };',
+        '  w.backgroundColor = colors.bg;',
+        '  w.setPadding(12, 13, 12, 13);',
+        '  if (res.error) {',
+        '    const t = w.addText("📅 StudyPlan v5.0"); t.font = Font.boldSystemFont(13); t.textColor = colors.accent;',
+        '    w.addSpacer(4);',
+        '    const e = w.addText(res.error); e.font = Font.systemFont(10); e.textColor = colors.muted;',
+        '    return w;',
+        '  }',
+        '  const { classes, tasks, exams } = res.data;',
+        '  const now = new Date();',
+        '  const todayIdx = now.getDay();',
+        '  const todayClasses = classes.filter(c => Number(c.day) === todayIdx).sort((a, b) => String(a.start).localeCompare(String(b.start)));',
+        '  const pendingTasks = tasks.filter(t => !t.done).sort((a, b) => String(a.date).localeCompare(String(b.date)));',
+        '  const upcomingExams = exams.filter(e => !e.done).sort((a, b) => String(a.date).localeCompare(String(b.date)));',
+        '  const head = w.addStack(); head.centerAlignContent();',
+        '  const title = head.addText("● StudyPlan v5.0 • " + MONTHS_SHORT[now.getMonth()] + " " + (now.getFullYear() + 543));',
+        '  title.font = Font.boldSystemFont(12); title.textColor = colors.accent;',
+        '  head.addSpacer();',
+        '  const badge = head.addText((res.offline ? "⚡ " : "") + "วัน" + DAYS_TH[todayIdx] + " • " + todayClasses.length + " คาบ");',
+        '  badge.font = Font.semiboldSystemFont(10); badge.textColor = colors.muted;',
+        '  w.addSpacer(8);',
+        '  const topCols = w.addStack(); topCols.layoutHorizontally(); topCols.topAlignContent();',
+        '  const left = topCols.addStack(); left.layoutVertically(); left.backgroundColor = colors.cardBg; left.cornerRadius = 12; left.setPadding(7, 8, 7, 8);',
+        '  const lh = left.addText("📚 วันนี้เรียนอะไร"); lh.font = Font.boldSystemFont(9); lh.textColor = colors.muted;',
+        '  left.addSpacer(3);',
+        '  if (!todayClasses.length) { const em = left.addText("ว่างทั้งวัน 🎉"); em.font = Font.systemFont(10); em.textColor = colors.muted; }',
+        '  else for (const c of todayClasses.slice(0, 2)) { const r = left.addText(c.start + " " + c.name + " · " + getRoomLabel(c)); r.font = Font.semiboldSystemFont(9); r.textColor = colors.text; r.lineLimit = 1; left.addSpacer(2); }',
+        '  topCols.addSpacer(8);',
+        '  const right = topCols.addStack(); right.layoutVertically(); right.backgroundColor = colors.cardBg; right.cornerRadius = 12; right.setPadding(7, 8, 7, 8);',
+        '  const rh = right.addText("📝 งานค้าง (" + pendingTasks.length + ")"); rh.font = Font.boldSystemFont(9); rh.textColor = colors.muted;',
+        '  right.addSpacer(3);',
+        '  if (!pendingTasks.length) { const em = right.addText("เคลียร์ครบแล้ว ✨"); em.font = Font.systemFont(10); em.textColor = colors.muted; }',
+        '  else for (const t of pendingTasks.slice(0, 2)) { const d = getDaysDiff(t.date); const tag = d < 0 ? "เลย" : d === 0 ? "วันนี้" : (d + "ว."); const r = right.addText("• " + t.title + " (" + tag + ")"); r.font = Font.semiboldSystemFont(9); r.textColor = d < 0 ? colors.danger : colors.text; r.lineLimit = 1; right.addSpacer(2); }',
+        '  w.addSpacer(8);',
+        '  drawCalendarGrid(w, classes, tasks, exams, now, colors);',
+        '  w.addSpacer(8);',
+        '  const th = w.addText("กำหนดการถัดไป"); th.font = Font.boldSystemFont(9); th.textColor = colors.muted;',
+        '  w.addSpacer(3);',
+        '  const upcoming = [...pendingTasks.map(t => ({ date: t.date, title: "📝 " + t.title, color: colors.warn, diff: getDaysDiff(t.date) })), ...upcomingExams.map(e => ({ date: e.date, title: "🎓 " + (EXAM_LABELS[e.type] || "สอบ") + " " + e.subject, color: colors.violet, diff: getDaysDiff(e.date) }))].sort((a, b) => String(a.date).localeCompare(String(b.date))).slice(0, 3);',
+        '  if (!upcoming.length) { const em = w.addText("ไม่มีกำหนดส่งงานหรือสอบเร็ว ๆ นี้ ✨"); em.font = Font.systemFont(10); em.textColor = colors.muted; }',
+        '  else for (const it of upcoming) {',
+        '    const row = w.addStack(); row.backgroundColor = colors.cardBg; row.cornerRadius = 8; row.setPadding(4, 8, 4, 8); row.centerAlignContent();',
+        '    const bar = row.addText("▎"); bar.font = Font.boldSystemFont(10); bar.textColor = it.color;',
+        '    const dt = row.addText(fmtShortDate(it.date)); dt.font = Font.boldSystemFont(9); dt.textColor = colors.muted;',
+        '    row.addSpacer(6);',
+        '    const tt = row.addText(it.title); tt.font = Font.semiboldSystemFont(9); tt.textColor = colors.text; tt.lineLimit = 1;',
+        '    row.addSpacer();',
+        '    const dl = it.diff < 0 ? "เลย" : it.diff === 0 ? "วันนี้" : it.diff === 1 ? "พรุ่งนี้" : (it.diff + "ว.");',
+        '    const dr = row.addText(dl); dr.font = Font.boldSystemFont(9); dr.textColor = it.diff <= 1 ? colors.danger : it.color;',
+        '    w.addSpacer(3);',
+        '  }',
+        '  return w;',
+        '}',
+        '',
+        'const widget = await createWidget();',
+        'if (config.runsInWidget) Script.setWidget(widget);',
+        'else await widget.presentLarge();',
+        'Script.complete();'
+      ];
+      return lines.join('\n');
     }
 
     const _origBuildWidgetHtml = buildWidgetHtml;
@@ -4651,19 +4953,12 @@ Script.complete();`;
     const _origBuildScriptableCloudCode = buildScriptableCloudCode;
     buildScriptableCloudCode = function() {
       const ver = document.getElementById('widgetVersionSelect')?.value || 'v5';
-      const baseCode = _origBuildScriptableCloudCode();
-      if (ver === 'v4') return baseCode;
-      const { url, room } = getFirebaseConfig();
-      const safeUrl = url || DEFAULT_FIREBASE_URL;
-      const safeRoom = room || 'me_88';
-      return baseCode
-        .replace('StudyPlan Cloud Widget for Scriptable (v4.0)', 'StudyPlan Cloud Widget for Scriptable (v5.0 Bento Pro)')
-        .replace(
-          'const widget = await createWidget();',
-          `// v5.0 Bento Pro Config (Firebase: ${safeUrl} | Room: ${safeRoom})
-const widget = await createWidget();`
-        );
+      if (ver === 'v5') return buildScriptableV5Code();
+      return _origBuildScriptableCloudCode();
     };
+
+    // Call dynamic guide on boot
+    setTimeout(() => { if (typeof updateWidgetDynamicGuide === 'function') updateWidgetDynamicGuide(); }, 60);
 
     const urlParams = new URLSearchParams(location.search);
     loadState();
